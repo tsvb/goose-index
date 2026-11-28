@@ -3,14 +3,14 @@ import type { PostMeta } from "@/lib/blog/posts";
 import { locationLine, showDescription, showHref, showOfDayLabel } from "@/lib/queries/format";
 import { canonicalUrl } from "@/lib/site";
 
-/** `dayOrders`: the show_order of every show on this date, so two shows on one
+/** `dayOrders`: the sourceOrder of every show on this date, so two shows on one
     day at one venue don't share a name and description. */
 export function showJsonLd(
   show: ShowDetail,
   setlist: SetlistEntry[],
   dayOrders: (number | null)[] = [],
 ): object {
-  const ofDay = showOfDayLabel(show.order, dayOrders);
+  const ofDay = showOfDayLabel(show.sourceOrder, dayOrders);
   const address = locationLine(show.city, show.state, show.country);
   return {
     "@context": "https://schema.org",

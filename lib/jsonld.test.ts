@@ -3,7 +3,7 @@ import { showJsonLd, siteJsonLd, blogPostingJsonLd } from "./jsonld";
 import type { ShowDetail, SetlistEntry } from "@/lib/queries/shows";
 
 const show: ShowDetail = {
-  showId: 1, date: "2025-06-28", order: null, venue: "Madison Square Garden",
+  showId: 1, date: "2025-06-28", order: null, sourceOrder: null, venue: "Madison Square Garden",
   city: "New York", state: "NY", country: "USA", tour: null, tourId: null,
   songCount: 2, hasNotes: false, venueId: 9, permalink: null, notes: null, bandcampUrl: null,
   nugsContainerId: null, nugsHasVideo: null,
@@ -37,7 +37,7 @@ describe("showJsonLd", () => {
   });
 
   it("describes an upcoming show without claiming a setlist; ?n= past the first show", () => {
-    const ld = showJsonLd({ ...show, order: 2 }, []) as Record<string, unknown>;
+    const ld = showJsonLd({ ...show, order: 2, sourceOrder: 2 }, []) as Record<string, unknown>;
     expect(ld.description).toBe(
       "Goose at Madison Square Garden, New York, NY on Saturday, June 28, 2025. No setlist logged yet.",
     );
@@ -47,8 +47,8 @@ describe("showJsonLd", () => {
 
 describe("showJsonLd on a multi-show date", () => {
   it("numbers each show in name and description", () => {
-    const first = showJsonLd({ ...show, order: 1 }, setlist, [1, 2]) as Record<string, unknown>;
-    const second = showJsonLd({ ...show, order: 2 }, setlist, [1, 2]) as Record<string, unknown>;
+    const first = showJsonLd({ ...show, order: 1, sourceOrder: 1 }, setlist, [1, 2]) as Record<string, unknown>;
+    const second = showJsonLd({ ...show, order: 2, sourceOrder: 2 }, setlist, [1, 2]) as Record<string, unknown>;
     expect(first.name).toBe("Goose at Madison Square Garden (show 1 of 2)");
     expect(second.name).toBe("Goose at Madison Square Garden (show 2 of 2)");
     expect(second.description).toBe(
@@ -58,9 +58,11 @@ describe("showJsonLd on a multi-show date", () => {
 
   it("adds nothing on a single-show date, or when the orders can't tell the shows apart", () => {
     const plain = "Goose at Madison Square Garden";
-    expect((showJsonLd({ ...show, order: 1 }, setlist, [1]) as Record<string, unknown>).name).toBe(plain);
+    expect((showJsonLd({ ...show, order: 1, sourceOrder: 1 }, setlist, [1]) as Record<string, unknown>).name).toBe(plain);
     // The source files some same-day pairs both as show 1.
-    expect((showJsonLd({ ...show, order: 1 }, setlist, [1, 1]) as Record<string, unknown>).name).toBe(plain);
+    expect((showJsonLd({ ...show, order: 1, sourceOrder: 1 }, setlist, [1, 1]) as Record<string, unknown>).name).toBe(plain);
+    // …and the page's own numbering (order 2) must not leak into the label.
+    expect((showJsonLd({ ...show, order: 2, sourceOrder: 1 }, setlist, [1, 1]) as Record<string, unknown>).name).toBe(plain);
     expect((showJsonLd(show, setlist, [null, 2]) as Record<string, unknown>).name).toBe(plain);
   });
 });
