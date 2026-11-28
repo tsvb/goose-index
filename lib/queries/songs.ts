@@ -5,6 +5,7 @@ import { trackSeconds } from "@/lib/queries/format";
 import { escapeLike, positiveInt, searchTerm } from "@/lib/util";
 import { today, etYear } from "./today";
 import { cachedQuery } from "./cache";
+import { showOrdinalSql } from "./show-ordinal";
 
 function allRows(result: unknown): Record<string, unknown>[] {
   const rows = Array.isArray(result) ? result : ((result as { rows?: unknown[] }).rows ?? []);
@@ -63,7 +64,7 @@ export function firstPlayFlags(ids: number[]): boolean[] {
 const showSeq = () => sql`
   show_seq as (
     select s.show_id,
-           row_number() over (order by s.show_date, coalesce(s.show_order, 1)) as seq,
+           row_number() over (order by s.show_date, coalesce(s.show_order, 1), s.show_id) as seq,
            s.show_date
     from shows s
     where s.show_date <= ${today()}
@@ -92,7 +93,7 @@ export async function getSongPerformances(songId: number): Promise<SongPerf[]> {
   return cachedQuery("getSongPerformances", [songId], async () => {
     const rows = allRows(await db.execute(sql`
       with ${showSeq()}
-      select p.unique_id, s.show_date::text as date, s.show_id, s.show_order as "order",
+      select p.unique_id, s.show_date::text as date, s.show_id, ${showOrdinalSql("s")} as "order",
              v.name as venue, v.city, v.state,
              p.set_type, p.set_number, p.position, p.track_time,
              g.gap, p.is_jamchart
@@ -101,7 +102,7 @@ export async function getSongPerformances(songId: number): Promise<SongPerf[]> {
       left join venues v on v.venue_id = s.venue_id
       join gapped g on g.song_id = p.song_id and g.show_id = p.show_id
       where p.song_id = ${songId}
-      order by s.show_date desc, coalesce(s.show_order, 1) desc, p.position asc
+      order by s.show_date desc, coalesce(s.show_order, 1) desc, s.show_id desc, p.position asc
     `));
     const gaps = rows.map((r) => numOrNull(r.gap)).filter((g): g is number => g != null);
     // Rows run newest-first but position-ascending inside a night, so the first
@@ -415,7 +416,7 @@ export async function recentDebuts(limit = 25): Promise<{ slug: string; name: st
       )
       select so.slug, so.name, fp.d::text as date,
         (select v.name from shows s2 left join venues v on v.venue_id = s2.venue_id
-         where s2.show_date = fp.d order by coalesce(s2.show_order,1) limit 1) as venue
+         where s2.show_date = fp.d order by coalesce(s2.show_order,1), s2.show_id limit 1) as venue
       from first_play fp join songs so on so.song_id = fp.song_id
       order by fp.d desc, so.name asc limit ${limit}
     `)).map((r) => ({ slug: String(r.slug), name: String(r.name), date: String(r.date), venue: strOrNull(r.venue) }));

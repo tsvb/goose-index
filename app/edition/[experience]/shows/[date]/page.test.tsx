@@ -38,7 +38,7 @@ import ShowPage, { generateMetadata } from "./page";
 
 function show(showId: number, order: number, date = "2025-06-25") {
   return {
-    showId, date, order, venue: "Venue A", city: "Port Chester", state: "NY", country: "USA",
+    showId, date, order, sourceOrder: order as number | null, venue: "Venue A", city: "Port Chester", state: "NY", country: "USA",
     tour: null, tourId: null, songCount: 10, hasNotes: false, venueId: 1, permalink: `p${showId}`, notes: null,
   };
 }
@@ -393,5 +393,36 @@ describe("ShowPage jam-chart pending note", () => {
     const html = await render("2025-06-25");
     expect(html).toContain("No jam-chart entries for this show");
     expect(html).not.toContain("font-mono text-[0.62rem]");
+  });
+});
+
+describe("ShowPage on a date elgoose files under one show number", () => {
+  // Both rows are show_order 1 at the source; the query numbers them 1 and 2
+  // so each has an address, but nothing may read that as "which came first".
+  const tied = () => [
+    { ...show(1, 1), sourceOrder: 1, venue: "Radio City Music Hall" },
+    { ...show(2, 2), sourceOrder: 1, venue: "Studio 1515" },
+  ];
+
+  it("gives the second show its own page and canonical", async () => {
+    h.details = tied();
+    h.setlist = [{ song: "Arcadia" }];
+    const m = await generateMetadata(
+      { params: Promise.resolve({ date: "2025-06-25", n: "2" }) },
+      { openGraph: { images: [] } } as never,
+    );
+    expect(m.title).toBe("Goose setlist · Jun 25, 2025 · Studio 1515");
+    expect(m.alternates?.canonical).toBe("https://www.gooseindex.com/shows/2025-06-25?n=2");
+  });
+
+  it("links the sibling by venue, without a show number or an earlier/later claim", async () => {
+    h.details = tied();
+    h.neighbors = { prev: null, next: { ...neighbor("2025-06-25", 2), venue: "Studio 1515" } };
+    const html = await render("2025-06-25");
+    expect(html).toContain('href="/shows/2025-06-25?n=2"');
+    expect(html).toContain("Studio 1515");
+    expect(html).not.toContain("Show 2");
+    expect(html).not.toContain("Later show this day");
+    expect(html).toContain("Another show this day");
   });
 });

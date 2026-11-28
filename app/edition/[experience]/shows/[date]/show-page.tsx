@@ -58,7 +58,7 @@ async function resolveShow(date: string, n?: string) {
   if (details.length === 0) return null;
   const order = n ? parseInt(n, 10) : null;
   const show = (order && details.find((d) => d.order === order)) || details[0];
-  return { show, ofDay: showOfDayLabel(show.order, details.map((d) => d.order)) };
+  return { show, ofDay: showOfDayLabel(show.sourceOrder, details.map((d) => d.sourceOrder)) };
 }
 
 export async function generateShowMetadata({ params }: Params, parent: ResolvingMetadata): Promise<Metadata> {
@@ -129,7 +129,7 @@ export async function ShowPage({ params, live = false }: Params) {
   });
 
   const experience = await getExperience(params);
-  const ld = showJsonLd(show, setlist, details.map((d) => d.order));
+  const ld = showJsonLd(show, setlist, details.map((d) => d.sourceOrder));
 
   const siblings = details.filter((d) => d.showId !== show.showId);
 
@@ -139,8 +139,12 @@ export async function ShowPage({ params, live = false }: Params) {
   // phrasing — there's no cross-date fallback to compute.
   const prevSameDay = neighbors.prev?.date === date;
   const nextSameDay = neighbors.next?.date === date;
-  const prevLabel = "Earlier show this day";
-  const nextLabel = "Later show this day";
+  // "Earlier"/"later" is elgoose's show_order talking. Where it filed the day's
+  // shows under one number, the page's own numbering is only an address, so
+  // the labels stop short of claiming which came first.
+  const orderKnown = new Set(details.map((d) => d.sourceOrder)).size === details.length;
+  const prevLabel = orderKnown ? "Earlier show this day" : "Another show this day";
+  const nextLabel = orderKnown ? "Later show this day" : "Another show this day";
 
   // This show is (or could be) on stage right now: refresh the setlist from
   // elgoose after the response is sent (debounced server-side). While the page
@@ -197,7 +201,7 @@ export async function ShowPage({ params, live = false }: Params) {
               Also this day:
               {siblings.map((s) => (
                 <Link key={s.showId} href={showHref(s.date, s.order)} className={chromeLink}>
-                  Show {s.order}{s.venue ? ` · ${s.venue}` : ""}
+                  {orderKnown || !s.venue ? `Show ${s.order}` : ""}{s.venue ? `${orderKnown ? " · " : ""}${s.venue}` : ""}
                 </Link>
               ))}
             </div>

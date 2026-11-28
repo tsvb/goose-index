@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { WEEKDAYS } from "@/lib/queries/format";
 import { today } from "./today";
 import { cachedQuery } from "./cache";
+import { showOrdinalSql } from "./show-ordinal";
 
 function allRows(result: unknown): Record<string, unknown>[] {
   const rows = Array.isArray(result) ? result : ((result as { rows?: unknown[] }).rows ?? []);
@@ -154,7 +155,7 @@ export async function coachsNotes(): Promise<CoachsNoteRow[]> {
     const rows = allRows(await db.execute(sql`
       select s.show_id,
              s.show_date::text as show_date,
-             s.show_order,
+             ${showOrdinalSql("s")} as show_order,
              v.name as venue_name,
              s.coach_notes,
              s.bandcamp_url
@@ -162,7 +163,7 @@ export async function coachsNotes(): Promise<CoachsNoteRow[]> {
       left join venues v on v.venue_id = s.venue_id
       where s.coach_notes is not null
         and s.coach_notes <> ''
-      order by s.show_date desc, coalesce(s.show_order, 1) desc
+      order by s.show_date desc, coalesce(s.show_order, 1) desc, s.show_id desc
       limit 5
     `));
     return rows.map((r) => ({

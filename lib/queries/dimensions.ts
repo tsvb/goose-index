@@ -363,10 +363,10 @@ export async function tourRuns(): Promise<{ runs: TourRun[]; untouredShows: numb
              max(s.show_date)::text as "end",
              count(s.show_id)::int as shows,
              count(*) filter (where s.show_date > ${today()})::int as upcoming,
-             array_agg(s.show_date::text order by s.show_date, s.show_order) as dates,
+             array_agg(s.show_date::text order by s.show_date, s.show_order, s.show_id) as dates,
              array_agg(
                nullif(concat_ws(', ', v.city, coalesce(nullif(v.state, ''), nullif(v.country, 'USA'))), '')
-               order by s.show_date, s.show_order
+               order by s.show_date, s.show_order, s.show_id
              ) as places
       from tours t
       join shows s on s.tour_id = t.tour_id
