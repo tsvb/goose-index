@@ -73,7 +73,7 @@ export async function getRecentShows(limit = 6): Promise<ShowSummary[]> {
   return cachedQuery("getRecentShows", [limit], () =>
     baseShowQuery()
       .where(sql`${shows.showDate} <= ${today()}`)
-      .orderBy(desc(shows.showDate), desc(shows.showOrder), desc(shows.showId))
+      .orderBy(desc(shows.showDate), desc(orderSql()))
       .limit(limit),
   { varyByToday: true });
 }
@@ -82,7 +82,7 @@ export async function getUpcomingShows(limit = 5): Promise<ShowSummary[]> {
   return cachedQuery("getUpcomingShows", [limit], () =>
     baseShowQuery()
       .where(sql`${shows.showDate} > ${today()}`)
-      .orderBy(asc(shows.showDate), asc(shows.showOrder), asc(shows.showId))
+      .orderBy(asc(shows.showDate), asc(orderSql()))
       .limit(limit),
   { varyByToday: true });
 }
@@ -100,7 +100,7 @@ export async function getShowsOnDate(date: string): Promise<ShowSummary[]> {
   return cachedQuery("getShowsOnDate", [date], () =>
     baseShowQuery()
       .where(eq(shows.showDate, date))
-      .orderBy(asc(shows.showOrder), asc(shows.showId)),
+      .orderBy(asc(orderSql())),
   { tags: [CATALOG_TAG, showDateTag(date)] });
 }
 
@@ -114,7 +114,7 @@ export async function getTonightShows(): Promise<ShowSummary[]> {
   return cachedQuery("getTonightShows", [], () =>
     baseShowQuery()
       .where(sql`${shows.showDate} = ${today()}`)
-      .orderBy(asc(shows.showOrder), asc(shows.showId)),
+      .orderBy(asc(orderSql())),
   { varyByToday: true });
 }
 
@@ -150,7 +150,7 @@ export async function getShowDetails(date: string): Promise<ShowDetail[]> {
       .leftJoin(venues, eq(venues.venueId, shows.venueId))
       .leftJoin(tours, eq(tours.tourId, shows.tourId))
       .where(eq(shows.showDate, date))
-      .orderBy(asc(shows.showOrder), asc(shows.showId)),
+      .orderBy(asc(orderSql())),
   { tags: [CATALOG_TAG, showDateTag(date)] });
 }
 
@@ -334,8 +334,7 @@ export async function listShows(filter: ShowListFilter): Promise<{ rows: ShowSum
       .where(where)
       .orderBy(
         dir === "asc" ? asc(shows.showDate) : desc(shows.showDate),
-        dir === "asc" ? asc(shows.showOrder) : desc(shows.showOrder),
-        dir === "asc" ? asc(shows.showId) : desc(shows.showId),
+        dir === "asc" ? asc(orderSql()) : desc(orderSql()),
       )
       .limit(perPage)
       .offset((page - 1) * perPage);
@@ -382,7 +381,7 @@ export async function findLatestPastShow(
       })
       .from(shows)
       .where(withFilter(sql`${shows.showDate} <= ${today()}`))
-      .orderBy(desc(shows.showDate), desc(shows.showOrder), desc(shows.showId))
+      .orderBy(desc(shows.showDate), desc(orderSql()))
       .limit(1);
     if (!target) return null;
 
@@ -429,7 +428,7 @@ export async function searchShows(q: string, limit = 24): Promise<{ rows: ShowSu
 
     const rows = await baseShowQuery()
       .where(where)
-      .orderBy(desc(shows.showDate), desc(shows.showOrder), desc(shows.showId))
+      .orderBy(desc(shows.showDate), desc(orderSql()))
       .limit(limit);
 
     const [{ total }] = await db
