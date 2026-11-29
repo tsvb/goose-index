@@ -7,11 +7,17 @@ import {
   upsertArtists, upsertVenues, upsertTours, upsertSongs, upsertShows, upsertPerformances, pruneDroppedShows,
 } from "../../db/repository";
 import { ensureSongSlugs } from "../../db/slugs";
+import { splitSourceDuplicates } from "./duplicates";
+import { etToday } from "../today";
 
 export interface SyncSummary {
   venues: number; tours: number; songs: number; shows: number; performances: number;
-  /** Shows elgoose no longer lists, deleted this run (with their performances). */
+  /** Shows elgoose no longer lists — or that this run stopped holding as a
+   * duplicate — deleted this run (with their performances). */
   removed: { showId: number; showDate: string }[];
+  /** Rows elgoose lists that we don't hold: a second copy of a show already
+   * held (splitSourceDuplicates). Not counted in `shows`. */
+  duplicates: { showId: number; showDate: string }[];
 }
 
 const GOOSE = 1;
@@ -58,7 +64,11 @@ export async function runSync(deps: { client: ElgooseClient; db: AppDb }): Promi
   }
   const songs = [...songsById.values()];
   const tours = [...toursById.values()];
-  const shows: ShowRow[] = rawShows.map((s) => mapShow(s, notesByShow.get(s.show_id) ?? null));
+  const { held: shows, duplicates } = splitSourceDuplicates(
+    rawShows.map((s): ShowRow => mapShow(s, notesByShow.get(s.show_id) ?? null)),
+    new Set(rawSetlists.map((r) => r.show_id)),
+    etToday(),
+  );
   const performances = rawSetlists.map(mapPerformance);
 
   // FK-safe write order.
@@ -71,12 +81,14 @@ export async function runSync(deps: { client: ElgooseClient; db: AppDb }): Promi
   await upsertPerformances(db, performances);
 
   // Last, once everything elgoose still lists is written: drop what it doesn't.
-  const { removed } = await pruneDroppedShows(db, rawShows.map((s) => s.show_id), {
+  // A duplicate we held before this rule existed goes the same way.
+  const { removed } = await pruneDroppedShows(db, shows.map((s) => s.showId), {
     artistId: GOOSE, maxRemove: MAX_PRUNE,
   });
 
   return {
     venues: venues.length, tours: tours.length, songs: songs.length,
     shows: shows.length, performances: performances.length, removed,
+    duplicates: duplicates.map((s) => ({ showId: s.showId, showDate: s.showDate })),
   };
 }

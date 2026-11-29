@@ -51,7 +51,7 @@ afterAll(() => ctx.close());
 describe("runSync", () => {
   it("populates the db, filters to Goose, derives tours + show notes", async () => {
     const summary = await runSync({ client: fakeClient, db: ctx.db });
-    expect(summary).toEqual({ venues: 1, tours: 1, songs: 3, shows: 1, performances: 3, removed: [] });
+    expect(summary).toEqual({ venues: 1, tours: 1, songs: 3, shows: 1, performances: 3, removed: [], duplicates: [] });
 
     const showRows = await ctx.db.select().from(schema.shows);
     expect(showRows.length).toBe(1); // artist_id 7 filtered out
@@ -81,6 +81,26 @@ describe("runSync", () => {
     expect(summary.removed).toEqual([{ showId: 99, showDate: "2026-10-09" }]);
     const ids = (await ctx.db.select().from(schema.shows)).map((s) => s.showId);
     expect(ids).toEqual([1]);
+    expect((await ctx.db.select().from(schema.performances)).length).toBe(3);
+  });
+
+  it("doesn't hold a second, empty copy of a show — and drops one it held before", async () => {
+    // elgoose lists the 2022-06-24 show twice: show 1 (with the setlist) and an
+    // empty twin at the same venue under the same show number.
+    const twin = { ...shows[0], show_id: 3, permalink: "p3" };
+    const client: ElgooseClient = {
+      async fetchMethod<T>(method: string): Promise<T[]> {
+        const table: Record<string, unknown[]> = { songs, venues, shows: [...shows, twin], setlists };
+        return (table[method] ?? []) as T[];
+      },
+    };
+    // Held from a sync that ran before this rule existed.
+    await ctx.db.insert(schema.shows).values({ showId: 3, showDate: "2022-06-24", artistId: 1, venueId: 290, showOrder: 1 });
+    const summary = await runSync({ client, db: ctx.db });
+    expect(summary.shows).toBe(1);
+    expect(summary.duplicates).toEqual([{ showId: 3, showDate: "2022-06-24" }]);
+    expect(summary.removed).toEqual([{ showId: 3, showDate: "2022-06-24" }]);
+    expect((await ctx.db.select().from(schema.shows)).map((s) => s.showId)).toEqual([1]);
     expect((await ctx.db.select().from(schema.performances)).length).toBe(3);
   });
 

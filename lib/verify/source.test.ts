@@ -3,7 +3,7 @@ import { auditAgainstSource, GOOSE_ARTIST_ID, type SourceShow } from "./source";
 import type { AppDb } from "@/db/schema";
 
 /** A stand-in for the two rows the audit reads. No database, no network. */
-function fakeDb(rows: { show_id: number; d: string; tour_id: number | null; tour_name: string | null }[]) {
+function fakeDb(rows: { show_id: number; d: string; tour_id: number | null; tour_name: string | null; venue_id?: number; show_order?: number }[]) {
   return { execute: async () => rows } as unknown as AppDb;
 }
 const src = (over: Partial<SourceShow> & { show_id: number }): SourceShow => ({
@@ -40,6 +40,29 @@ describe("auditAgainstSource", () => {
       fetchShows: async () => [src({ show_id: 1 })],
     });
     expect(pass(results, "shows present")).toBe(false);
+  });
+
+  it("doesn't call a duplicate row missing while its twin is held", async () => {
+    // elgoose lists the show twice; the sync holds one (lib/sync/duplicates.ts).
+    const held = { show_id: 1, d: "2026-06-13", tour_id: 44, tour_name: "Summer Tour 2026", venue_id: 45, show_order: 1 };
+    const results = await auditAgainstSource({
+      db: fakeDb([held]),
+      fetchShows: async () => [
+        src({ show_id: 1, venue_id: 45, showorder: 1 }),
+        src({ show_id: 2, venue_id: 45, showorder: 1 }),
+      ],
+    });
+    expect(results.every((r) => r.pass)).toBe(true);
+    expect(results.find((r) => r.name.includes("shows present"))!.detail).toContain("1 duplicate rows at elgoose not held");
+
+    // A different venue or show number is a different show, and still missing.
+    for (const other of [{ venue_id: 46, showorder: 1 }, { venue_id: 45, showorder: 2 }]) {
+      const rs = await auditAgainstSource({
+        db: fakeDb([held]),
+        fetchShows: async () => [src({ show_id: 1, venue_id: 45, showorder: 1 }), src({ show_id: 2, ...other })],
+      });
+      expect(pass(rs, "shows present")).toBe(false);
+    }
   });
 
   it("catches a show we hold that elgoose has dropped", async () => {
