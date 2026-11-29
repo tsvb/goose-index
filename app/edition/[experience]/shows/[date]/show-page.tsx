@@ -1,5 +1,5 @@
 import Link from "@/app/_components/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import type { Metadata, ResolvingMetadata } from "next";
 import { Container } from "@/app/_components/container";
@@ -106,7 +106,14 @@ export async function ShowPage({ params, live = false }: Params) {
     return <NoShowPage date={date} experience={experience} neighbors={neighbors} />;
   }
   const order = n ? parseInt(n, 10) : null;
-  const show = (order && details.find((d) => d.order === order)) || details[0];
+  const numbered = order ? details.find((d) => d.order === order) : undefined;
+  // `?n=` that names no show on this date — a show elgoose has since withdrawn
+  // or that turned out to be a duplicate row, or a mistyped link — goes to the
+  // date's own URL instead of rendering the first show under a second address.
+  // Temporary (307), not permanent: a second show can still be filed for the
+  // date, and a browser never forgets a 308.
+  if (n && !numbered) redirect(showHref(date, null));
+  const show = numbered ?? details[0];
 
   // entryNumber rides the same round trip — a single indexed COUNT, cheap
   // enough to fetch unconditionally rather than serialize behind the

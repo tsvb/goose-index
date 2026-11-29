@@ -14,7 +14,10 @@ const h = vi.hoisted(() => ({
   setlist: [] as Record<string, unknown>[],
 }));
 
-vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("notFound"); } }));
+vi.mock("next/navigation", () => ({
+  notFound: () => { throw new Error("notFound"); },
+  redirect: (to: string) => { throw new Error(`redirect:${to}`); },
+}));
 vi.mock("next/server", () => ({ after: () => {} }));
 vi.mock("@/lib/sync/maybe-live", () => ({ maybeLiveSync: async () => {} }));
 vi.mock("@/lib/experience.server", () => ({ getExperience: async () => h.experience }));
@@ -424,5 +427,27 @@ describe("ShowPage on a date elgoose files under one show number", () => {
     expect(html).not.toContain("Show 2");
     expect(html).not.toContain("Later show this day");
     expect(html).toContain("Another show this day");
+  });
+});
+
+describe("ShowPage with a ?n= that names no show on the date", () => {
+  it("redirects to the date's own URL instead of serving show 1 at a second address", async () => {
+    h.details = [show(1, 1)];
+    await expect(render("2025-06-25", "2")).rejects.toThrow("redirect:/shows/2025-06-25");
+    // Belt only: proxy.ts routes just whole numbers above 1 here, and serves
+    // anything else as the date's own page.
+    await expect(render("2025-06-25", "abc")).rejects.toThrow("redirect:/shows/2025-06-25");
+  });
+
+  it("leaves a ?n= that does name a show alone, including a lone show filed as show 2", async () => {
+    h.details = [show(1, 1), show(2, 2)];
+    expect(await render("2025-06-25", "2")).toContain("Venue A");
+    h.details = [show(7, 2)];
+    expect(await render("2025-06-25", "2")).toContain("Venue A");
+  });
+
+  it("still shows the no-show page for a date with nothing logged", async () => {
+    h.details = [];
+    expect(await render("2019-03-19", "2")).toContain("No show on");
   });
 });
