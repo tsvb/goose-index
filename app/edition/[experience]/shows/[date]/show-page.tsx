@@ -198,7 +198,7 @@ export async function ShowPage({ params, live = false }: Params) {
         </div>
       )}
 
-      <ShowHeader show={show} date={date} setlist={setlist} experience={experience} />
+      <ShowHeader show={show} date={date} setlist={setlist} experience={experience} live={isLive} />
 
       {/* Also this day */}
       {siblings.length > 0 && (

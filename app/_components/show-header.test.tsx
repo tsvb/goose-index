@@ -181,11 +181,27 @@ describe("ShowHeader in 3.0 (Yeti)", () => {
     expect(html).toContain("yeti-cover");
     expect(html).not.toContain("evil.test");
   });
-  it("shows Yeti's empty pack while nothing is logged, and no listen buttons", () => {
+  it("puts the show's poster in the pack while nothing is logged (never an empty bubble), and no listen buttons", () => {
     const html = renderToStaticMarkup(<ShowHeader show={base} date="2026-06-26" setlist={[]} experience="fancy" />);
     expect(html).toContain("yeti-card");
-    expect(html).toContain("yeti-bubble yeti-bubble-empty");
+    expect(html).toMatch(/<div class="yeti-bubble"><span aria-hidden="true" class="yeti-tile yeti-poster">/);
+    expect(html).not.toContain("yeti-bubble-empty");
+    expect(html).toContain('<span class="yeti-poster-city" style="--chars:7">Raleigh</span>');
+    expect(html).toContain('<span class="yeti-poster-region">NC</span>');
+    expect(html).toContain('<span class="yeti-poster-date">fri · jun 26</span>');
     expect(html).toContain("Setlist not yet in the ledger");
     expect(html).not.toContain("nugs-show");
+  });
+  it("prints the poster in sale only while the show is live", () => {
+    const quiet = renderToStaticMarkup(<ShowHeader show={base} date="2026-06-26" setlist={[]} experience="fancy" />);
+    expect(quiet).not.toContain("yeti-poster-now");
+    const live = renderToStaticMarkup(<ShowHeader show={base} date="2026-06-26" setlist={[]} experience="fancy" live />);
+    expect(live).toContain('class="yeti-tile yeti-poster yeti-poster-now"');
+  });
+  it("prints the country under the city outside the USA", () => {
+    const abroad = { ...base, city: "Riviera Maya", state: null, country: "Mexico" } as ShowDetail;
+    const html = renderToStaticMarkup(<ShowHeader show={abroad} date="2027-01-20" setlist={[]} experience="fancy" />);
+    expect(html).toContain('<span class="yeti-poster-city" style="--chars:7">Riviera Maya</span>');
+    expect(html).toContain('<span class="yeti-poster-region">Mexico</span>');
   });
 });

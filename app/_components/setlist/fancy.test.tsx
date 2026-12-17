@@ -86,10 +86,10 @@ describe("SetlistFancy", () => {
     expect(html).toContain("<h2");
     expect(html).not.toContain("<h3");
   });
-  // 3.0: with nothing logged, the show header carries the news beside Yeti's
-  // empty pack ("Setlist not yet in the ledger — check back soon"), so the
-  // setlist adds no second nil sentence — and never a dashed box.
-  it("renders nothing when there are no entries (the header's empty pack says it)", () => {
+  // 3.0: with nothing logged, the show header carries the news beside the
+  // show's poster in its pack ("Setlist not yet in the ledger — check back
+  // soon"), so the setlist adds no second nil sentence — and never a dashed box.
+  it("renders nothing when there are no entries (the show header says it)", () => {
     const html = renderToStaticMarkup(<SetlistFancy entries={[]} showDate="2024-04-20" venue={null} />);
     expect(html).toBe("");
   });

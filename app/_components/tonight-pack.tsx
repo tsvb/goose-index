@@ -1,5 +1,5 @@
 import Link from "@/app/_components/link";
-import { Pack, LabelSticker, TonightPoster } from "./yeti";
+import { Pack, LabelSticker, ShowPoster, posterRegion } from "./yeti";
 import { locationLine, showHref } from "@/lib/queries/format";
 import type { ShowSummary } from "@/lib/queries/shows";
 
@@ -15,10 +15,11 @@ export function TonightPack({ show, multi = false }: { show: ShowSummary; multi?
     <Link href={showHref(show.date, show.order)} className="tonight-pack group block max-w-[320px] rounded-[22px]">
       <Pack
         art={
-          <TonightPoster
+          <ShowPoster
             iso={show.date}
             city={show.city}
-            region={show.state ?? (show.country && show.country !== "USA" ? show.country : null)}
+            region={posterRegion(show.state, show.country)}
+            now
           />
         }
         sticker={<LabelSticker>Tonight</LabelSticker>}

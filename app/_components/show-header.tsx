@@ -9,7 +9,7 @@ import type { Experience } from "@/lib/experience";
 import { NugsLink } from "./nugs-link";
 import { nugsShowHref, nugsWebFallback, nugsWebHref } from "@/lib/nugs";
 import { bandcampHref } from "@/lib/bandcamp";
-import { Pack, ShowSquare } from "./yeti";
+import { Pack, ShowPoster, ShowSquare, posterRegion } from "./yeti";
 
 /** The band's own release of this night, when they've put one out — 445 of the
  * shows have one. nugs is a subscription; Bandcamp is where buying the music
@@ -125,12 +125,14 @@ function computeStats(date: string, setlist: SetlistEntry[]) {
 }
 
 export function ShowHeader({
-  show, date, setlist, experience,
+  show, date, setlist, experience, live = false,
 }: {
   show: ShowDetail;
   date: string;
   setlist: SetlistEntry[];
   experience: Experience;
+  /** The show is on stage now (the live route, inside the live window). */
+  live?: boolean;
 }) {
   const { dp, encores, setCount, totalSecs, known } = computeStats(date, setlist);
   const loc = locationLine(show.city, show.state, show.country);
@@ -196,8 +198,9 @@ export function ShowHeader({
   // 3.0 (Yeti): the show's square sits flat beside the nameplate: the cover of
   // the band's Bandcamp release of the night when there is one ("cover flat on
   // the shelf, no bubble"), else the date tile (Yeti's MonogramTile, its no-art
-  // answer). Yeti's rule is "the pack is only for what's playing", so a show
-  // page gets no bubble, except the empty pack while nothing is logged yet.
+  // answer). While nothing is logged the square is a pack instead, holding the
+  // show's poster: never an empty bubble. The poster prints in sale only while
+  // the show is live; a night weeks away or years gone stays in slush.
   const empty = setlist.length === 0;
   const elgoose = show.permalink ? (
     <a href={`https://elgoose.net/setlists/${show.permalink}`} target="_blank" rel="noreferrer" className={chromeLink}>View on elgoose ↗</a>
@@ -207,7 +210,10 @@ export function ShowHeader({
       <Container className="py-8 sm:py-10">
         <div className="grid items-end gap-6 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-8">
           {empty ? (
-            <Pack className="w-[168px]" />
+            <Pack
+              className="w-[168px]"
+              art={<ShowPoster iso={date} city={show.city} region={posterRegion(show.state, show.country)} now={live} />}
+            />
           ) : (
             <HeaderSquare show={show} date={date} />
           )}

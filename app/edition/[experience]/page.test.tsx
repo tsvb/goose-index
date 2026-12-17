@@ -135,7 +135,7 @@ describe("Home Tonight banner", () => {
     // (the night has no release cover yet), the Tonight state on a sticker.
     expect(html).toContain("tonight-pack");
     expect(html).not.toContain("yeti-bubble-empty");
-    expect(html).toContain('class="yeti-tile yeti-poster"');
+    expect(html).toContain('class="yeti-tile yeti-poster yeti-poster-now"');
     expect(html).toContain('<span class="yeti-poster-city" style="--chars:7">Port Chester</span>');
     expect(html).toContain('<span class="yeti-poster-region">NY</span>');
     expect(html).toContain('<span class="yeti-poster-date">sat · jul 11</span>');
