@@ -214,9 +214,13 @@ Pen & Instrument's forms survive; their finish changes.
   night's **Bandcamp cover** (linked to the release) when one is imported, else the **date
   tile** (card stock, frost keyline, radius 16, slush print: month, day heavy, year). 132px on
   a phone, 168px wide. "Shows are squares."
-- **Home's on-this-day and latest-shows rows** lead with the same square at 58px (cover or
-  small date tile), the date moving under the venue. Flat, like the stats cuts' tiles — not
-  the card material, which stays off lists.
+- **Home's on-this-day rows** lead with the same square at 58px (cover or small date tile), the
+  date moving under the venue, and the last run's rows with it at 48px. Flat, like the stats
+  cuts' tiles — not the card material, which stays off lists.
+- **The next show (Home, 2026-12-17):** with nothing on tonight, the pack holds the next show's
+  poster (slush, not sale: it isn't now), the nameplate under it ("next show · wed, jan 20, 2027",
+  the venue, the days to it), and the tour it opens or comes before. With nothing announced it
+  holds the last show's poster instead. No sticker: there is no state to mark.
 - **The edition picker:** the gear opens a popover (shelf, frost keyline, radius 14) holding
   Yeti's **segmented control** (3.0 · 2.0 · 1.0; shelf track, `#2A355A` thumb) with each
   edition's blurb under it. The appearance row is gone.
@@ -241,10 +245,11 @@ Pen & Instrument's forms survive; their finish changes.
   wordmark "goose index" heavy, nav in slush 700 with the current section on the active pill,
   the shelf search field, the gear as a frost-ringed circle. Mobile keeps the text "menu"
   trigger and sheet, restyled. Footer on well with a frost top rule; columns head in snow 900.
-- **Home:** masthead ("Goose Index" heavy 52px, lede in slush), the search field, figures as
-  totals, then two columns when wide: tonight's pack | on-this-day + latest-shows ledgers;
-  upcoming ledger and the contents list below. The year-ruler instrument, where present, keeps
-  its sale-yellow hand at now.
+- **Home:** masthead ("Goose Index" heavy 52px, lede in slush), the search field, then the
+  calendar's state as the section head ("between tours · next show in 35 days") over two columns
+  when wide: the pack | where it left off + which songs have been gone longer than ever. Two
+  findings below (what the year debuted; how much of the catalog carries the nights), then
+  on this day | upcoming. See Round 8.
 - **/shows:** filters as pills/underlines per the controls rule; the ledger; folio pagination.
 - **/shows/[date]:** folio bar; the date tile + nameplate (tour · weekday, date heavy, venue
   link, city, the facts line, the actions row with the one primary); notes aside; sets with tape
@@ -344,7 +349,7 @@ settings) → page forms → charts' colors → icons/OG → app name → docs.
   header: a filter there makes the header the containing block for the mobile sheet's fixed
   scrim.
 - `show-header.tsx`: date tile + nameplate + actions; the pack with the show's poster when there's no setlist.
-- Home (`app/page.tsx`): the two-column layout and tonight's pack.
+- Home (`app/edition/[experience]/_home/`): one load (`data.ts`), a layout per edition.
 - Charts: re-point the elapsed-time uses of `--ember` to `--foil` and `--gap-near`
   (`the-shelf.tsx`, `stats/page.tsx`'s Most Overdue, `song/charts.tsx`, `.overdue`), chart
   graphite from `--line` to `--graphite`, and branch the color-naming captions per edition.
@@ -575,6 +580,32 @@ full catalog →").
   venue, the songs as links), so a Goosemas's six debuts are one row.
 - **Set stats**: three ranked ledgers side by side ("opens the show", "opens set 2", "closes it").
 - The activity sparkline and debut-year columns don't come along. No new queries. 3.0 only.
+
+## Round 8: Home, what's going on right now
+
+Approved by Tim 2026-12-17 on the between-tours mockup ("I like this direction a lot"), with one
+change: the pack is never empty. Built for all three editions.
+
+**The theory.** Home was a table of contents: a feature inventory for a lede, four totals, and
+lists. It now answers one question, what's going on with Goose right now, in the order a fan
+asks it: the calendar, where the band left off, what has gone missing, then two findings, then
+the lists. The figures row is gone (it set "377 unique songs" against the 636 songs `/songs`
+lists), and so is the contents list; the nav carries those.
+
+- **The calendar** (`homeMoment` in `lib/home.ts`): tonight; on tour (the last show and the next
+  share a named tour); between tours; no shows announced. "Not Part of a Tour" has a real id, so
+  the test reads the tour's name.
+- **Where it left off**: the newest past show and the nights before it at the same venue, two days
+  apart at most (`pickRun`); its long-gap returns by the setlist's own `isDustedOffGap` test, and
+  its debuts.
+- **Gone longer than ever** (`goneLongerThanEver`): originals played ≥ `GONE_MIN_PLAYS` (20) times
+  whose current gap beats every earlier gap, on `showSeq()`. A line in `--gap-near` against a tick
+  at the longest gap before. It links Most Overdue by that name, since it is a different list.
+- **What did the year debut?** The year of the last show. It is ranked ("the fewest of any year
+  since 2014") only once no show is left in it; until then it is "so far" and ranks nothing.
+- **The catalog**: 3.0 reuses the hub's answer without its card; 2.0 the profile; 1.0 a sentence.
+- 2.0 sets the same answer in ledgers and pen rules; 1.0 as a document, with tables where the
+  others draw.
 
 ## Out of scope
 

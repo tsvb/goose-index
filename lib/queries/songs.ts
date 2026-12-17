@@ -60,8 +60,9 @@ export function firstPlayFlags(ids: number[]): boolean[] {
 // song_show: one row per (song, show) so same-show reprises don't create negative gaps.
 // gapped: per (song, show) gap = seq - lag(seq) - 1.
 // Built per call, not once at import: it binds today's date, and a warm
-// serverless instance outlives midnight.
-const showSeq = () => sql`
+// serverless instance outlives midnight. Exported so other readings (the home
+// page's) count gaps on the same sequence and can't disagree with the cuts.
+export const showSeq = () => sql`
   show_seq as (
     select s.show_id,
            row_number() over (order by s.show_date, coalesce(s.show_order, 1), s.show_id) as seq,

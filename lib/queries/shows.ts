@@ -87,6 +87,26 @@ export async function getUpcomingShows(limit = 5): Promise<ShowSummary[]> {
   { varyByToday: true });
 }
 
+/**
+ * The latest shows before today, newest first, with their venue id — what the
+ * home page reads "where it left off" from (`pickRun` in lib/home.ts groups
+ * the nights at one venue). Today's shows are tonight's, so they stay out.
+ * A past show with no setlist logged is still here: it is where the band left
+ * off, even before its setlist lands.
+ */
+export async function getLastRunShows(limit = 8): Promise<(ShowSummary & { venueId: number | null })[]> {
+  return cachedQuery("getLastRunShows", [limit], () =>
+    db
+      .select({ ...summaryColumns(), venueId: shows.venueId })
+      .from(shows)
+      .leftJoin(venues, eq(venues.venueId, shows.venueId))
+      .leftJoin(tours, eq(tours.tourId, shows.tourId))
+      .where(sql`${shows.showDate} < ${today()}`)
+      .orderBy(desc(shows.showDate), desc(orderSql()))
+      .limit(limit),
+  { varyByToday: true });
+}
+
 /** Past shows that happened on today's month + day, most recent first. */
 export async function getOnThisDay(): Promise<ShowSummary[]> {
   return cachedQuery("getOnThisDay", [], () =>
