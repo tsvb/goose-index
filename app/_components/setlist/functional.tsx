@@ -49,8 +49,10 @@ export function SetlistFunctional({
     return out;
   });
 
+  // No "yet": the same words hold for a show to come and for a past night
+  // nobody logged. The show header says which it is.
   if (entries.length === 0) {
-    return <p className="text-muted">No setlist has been recorded for this show yet.</p>;
+    return <p className="text-muted">No setlist has been recorded for this show.</p>;
   }
 
   return (

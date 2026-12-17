@@ -8,8 +8,10 @@ import { nugsTrackHref, nugsWebFallback } from "@/lib/nugs";
 export function SetlistMinimal({
   entries, showDate, venue, containerId = null,
 }: { entries: SetlistEntry[]; showDate: string; venue: string | null; containerId?: number | null }) {
+  // No "yet": the same words hold for a show to come and for a past night
+  // nobody logged. The show header says which it is.
   if (entries.length === 0) {
-    return <p>No setlist has been recorded for this show yet.</p>;
+    return <p>No setlist has been recorded for this show.</p>;
   }
   const groups = groupSets(entries);
   const notes: { id: string; text: string }[] = [];

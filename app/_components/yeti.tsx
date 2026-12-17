@@ -6,17 +6,18 @@ import { dateParts } from "@/lib/queries/format";
 // Server components; their CSS lives in globals.css under "3.0 (Yeti) —
 // material", lifted from the Yeti app's token sheet (yeti-theme.html).
 //
-// Placement follows the app's own rules: the pack goes where something is on
-// (tonight's show), the empty pack where nothing is yet (a show with no
-// setlist); every other show is a flat date tile. Stickers mark states
-// (Tonight, Live); facts get plain tags. The site plays nothing, so there is
-// no play sticker or price sticker here.
+// Placement: the pack goes where something is on (tonight's show) and where
+// nothing is logged (a show with no setlist); every other show is a flat
+// date tile. The pack is never empty: it always holds the show's printed
+// poster (Tim's call, 2026-12-17, over Yeti's empty pack). Stickers mark
+// states (Tonight, Live); facts get plain tags. The site plays nothing, so
+// there is no play sticker or price sticker here.
 //
 // Art: a night the band has released on Bandcamp shows that release's cover,
 // flat on the shelf (Yeti's "cover flat, no bubble"); every other night keeps
-// the date tile. Tonight's show has no release yet, so its pack holds a printed
-// poster of the date and the city — set from the show's own facts, never art
-// the site doesn't have.
+// the date tile. A show in a pack has no release yet, so its pack holds a
+// printed poster of the date and the city — set from the show's own facts,
+// never art the site doesn't have.
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
@@ -66,20 +67,30 @@ export function ShowSquare({
   return src ? <CoverTile src={src} alt={alt} className={className} /> : <DateTile iso={iso} className={className} />;
 }
 
-/** Tonight's poster: what the bubble holds while the night has no release.
+/** The region a poster prints under its city: the state, or the country
+ * outside the USA ("Riviera Maya" / "Mexico"), else nothing. */
+export function posterRegion(state: string | null, country: string | null): string | null {
+  return state ?? (country && country !== "USA" ? country : null);
+}
+
+/** A show's poster: what the bubble holds while the night has no release.
  * Printed like a gig bill from facts the show already has: the band, the city
  * set as large as its longest word allows, the region, and the date under a
- * sale rule (sale is "now" in this edition, and tonight is). Decorative — the
- * nameplate below carries the same facts as text — so it is hidden from
- * assistive tech. */
-export function TonightPoster({
+ * rule. Only a show that is on `now` prints the rule and date in sale (sale is
+ * "now" in this edition); any other night prints them in slush and snow, so a
+ * show weeks away or years gone never claims the present. Decorative — the
+ * nameplate or page heading beside it carries the same facts as text — so it
+ * is hidden from assistive tech. */
+export function ShowPoster({
   iso,
   city,
   region,
+  now,
 }: {
   iso: string;
   city: string | null;
   region: string | null;
+  now: boolean;
 }) {
   const dp = dateParts(iso);
   const place = city ?? region ?? "";
@@ -88,7 +99,7 @@ export function TonightPoster({
   // "Charlottesville" still fits. Multi-word cities wrap between words.
   const longest = Math.max(4, ...place.split(/\s+/).map((w) => w.length));
   return (
-    <span aria-hidden="true" className="yeti-tile yeti-poster">
+    <span aria-hidden="true" className={clsx("yeti-tile yeti-poster", now && "yeti-poster-now")}>
       <span className="yeti-poster-band">Goose</span>
       <span className="yeti-poster-city" style={{ "--chars": longest } as React.CSSProperties}>
         {place}
@@ -104,16 +115,15 @@ export function TonightPoster({
 }
 
 /** The blister pack: card stock with a punched hang slot and a clear bubble.
- * `empty` leaves the bubble empty (never animated, never a glyph); otherwise
- * it holds `art` (tonight's poster). The nameplate
- * is printed on the card below the bubble. */
+ * The bubble always holds `art` (a show's poster): a pack is never empty. The
+ * nameplate, when there is one, is printed on the card below the bubble. */
 export function Pack({
   art,
   sticker,
   children,
   className,
 }: {
-  art?: React.ReactNode;
+  art: React.ReactNode;
   sticker?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
@@ -121,7 +131,7 @@ export function Pack({
   return (
     <div className={clsx("yeti-card", className)}>
       <div className="yeti-bubble-wrap">
-        <div className={clsx("yeti-bubble", !art && "yeti-bubble-empty")}>{art}</div>
+        <div className="yeti-bubble">{art}</div>
         {sticker && <span className="yeti-bubble-sticker">{sticker}</span>}
       </div>
       {children && <div className="yeti-nameplate">{children}</div>}

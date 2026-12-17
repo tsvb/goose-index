@@ -21,3 +21,21 @@ export function liveCandidateDate(now: Date): string | null {
   if (hour < 4) return prevDate(date);
   return null;
 }
+
+/**
+ * Where a show date stands on the site's clock: still to come, tonight, or
+ * gone. Tonight is today's ET date plus the live window's tail, so at 1am ET
+ * last night's show is still tonight's (a 10pm Pacific encore).
+ *
+ * Copy about a show with no setlist reads from this. "Check back soon" is true
+ * tonight; on a night from 2017 that nobody logged it is a promise the data
+ * can't keep, and on a show months away the setlist isn't late, the show just
+ * hasn't been played.
+ */
+export type ShowTense = "upcoming" | "tonight" | "past";
+
+export function showTense(date: string, now: Date = new Date()): ShowTense {
+  const today = etParts(now).date;
+  if (date === today || date === liveCandidateDate(now)) return "tonight";
+  return date > today ? "upcoming" : "past";
+}

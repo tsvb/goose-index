@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SectionRule, Ledger, LedgerEntry, TonightEntry, ContentsRow, Figure } from "./forms";
 import type { ShowSummary } from "@/lib/queries/shows";
@@ -88,7 +88,25 @@ describe("LedgerEntry", () => {
   it("no setlist reads as a nil, not a zero", () => {
     const html = renderToStaticMarkup(<LedgerEntry show={{ ...show, songCount: 0, hasNotes: false }} />);
     expect(html).not.toContain("0 songs");
-    expect(html).toContain("no setlist yet");
+    expect(html).toContain("no setlist");
+  });
+  describe("no setlist, by where the show stands on the clock", () => {
+    // 12/17/2026, noon ET.
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-17T17:00:00Z"));
+    });
+    afterEach(() => vi.useRealTimers());
+    const row = (date: string) =>
+      renderToStaticMarkup(<LedgerEntry show={{ ...show, date, songCount: 0, hasNotes: false }} />);
+
+    it("a past night nobody logged promises nothing", () => {
+      expect(row("2017-12-16")).toMatch(/>no setlist</);
+    });
+    it("tonight's show and a show to come say 'yet'", () => {
+      expect(row("2026-12-17")).toContain("no setlist yet");
+      expect(row("2027-01-20")).toContain("no setlist yet");
+    });
   });
   it("stays a flat row — no card classes", () => {
     const html = renderToStaticMarkup(<LedgerEntry show={show} />);

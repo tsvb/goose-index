@@ -971,9 +971,11 @@ tr.song-group td { background: var(--surface-2); border-top: 1px solid var(--lin
 }
 .yeti-bubble > .yeti-cover { width: 100%; height: 100%; border-radius: 18px; }
 
-/* Tonight's poster: a gig bill printed on card stock, set flush left and
+/* A show's poster: a gig bill printed on card stock, set flush left and
    anchored to the foot. The city is sized by its longest word (--chars) in
-   container units, so it fills the bill's width without overflowing it. */
+   container units, so it fills the bill's width without overflowing it. Rule
+   and date print in slush and snow; only a show on now (.yeti-poster-now)
+   prints them in sale, with a faint sale glow. */
 .yeti-poster {
   container-type: inline-size;
   display: flex;
@@ -984,6 +986,11 @@ tr.song-group td { background: var(--surface-2); border-top: 1px solid var(--lin
   text-align: left;
   color: var(--snow);
   line-height: 1;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(233, 238, 247, 0.05), transparent 60%),
+    var(--card-stock);
+}
+.yeti-poster-now {
   background:
     radial-gradient(120% 80% at 100% 0%, rgba(242, 226, 122, 0.07), transparent 60%),
     var(--card-stock);
@@ -1010,9 +1017,23 @@ tr.song-group td { background: var(--surface-2); border-top: 1px solid var(--lin
   letter-spacing: 0.04em;
   color: var(--slush);
 }
-.yeti-poster-rule { display: block; height: 3px; width: 34%; margin: 14px 0 10px; border-radius: 2px; background: var(--hand); }
-.yeti-poster-date { font-size: 15px; font-weight: 900; color: var(--ember); }
+.yeti-poster-rule { display: block; height: 3px; width: 34%; margin: 14px 0 10px; border-radius: 2px; background: var(--slush); }
+.yeti-poster-date { font-size: 15px; font-weight: 900; color: var(--snow); }
 .yeti-poster-year { margin-top: 3px; font-size: 12px; font-weight: 800; color: var(--slush); }
+.yeti-poster-now .yeti-poster-rule { background: var(--hand); }
+.yeti-poster-now .yeti-poster-date { color: var(--ember); }
+/* The show header's 168px pack leaves the poster about 100px: print a small
+   bill, the city and the date, and drop the region and year (the page's h1
+   beside it says both). The city may shrink further here, so "Philadelphia"
+   still fits on one line. */
+@container (max-width: 160px) {
+  .yeti-poster-band { font-size: 8px; letter-spacing: 0.18em; }
+  .yeti-poster-city { font-size: clamp(0.65rem, calc(100cqi / (var(--chars) * 0.57)), 1.6rem); }
+  .yeti-poster-region,
+  .yeti-poster-year { display: none; }
+  .yeti-poster-rule { height: 2px; margin: 6px 0 5px; }
+  .yeti-poster-date { font-size: 11px; }
+}
 
 /* stickers: sale stock, night ink */
 .yeti-label {

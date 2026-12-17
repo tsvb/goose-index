@@ -47,7 +47,7 @@ The calls below were made on the mockups (2026-11-18), each on the recommended o
 | Decision | Choice | Why |
 |---|---|---|
 | Foil on the charts | **A: foil = elapsed time.** Gap rings (The Shelf, Most Overdue) and overdue counts are foil. | A ring closing as time passes *is* Yeti's pill ring, and "foil means time" is the app's own rule. It also makes the Shelf stricter: one color for one thing, where today's ring switches from steel to amber. |
-| Material placement | **The pack only where something is on; the empty pack where nothing is yet; a flat square on every other show — the night's Bandcamp cover when the band has released it, else the date tile.** | Yeti's surfaces sheet: "the pack goes where something is playing", "the empty pack goes where nothing is yet", "Show page: cover flat on the shelf, no bubble". Covers are the band's own release art (2026-11-21); the site never invents art. `MonogramTile` is the app's own no-art answer. |
+| Material placement | **The pack where something is on, and where nothing is logged yet, always holding the show's poster; a flat square on every other show — the night's Bandcamp cover when the band has released it, else the date tile.** | Yeti's surfaces sheet: "the pack goes where something is playing", "Show page: cover flat on the shelf, no bubble". Covers are the band's own release art (2026-11-21); the site never invents art. `MonogramTile` is the app's own no-art answer. The sheet's "the empty pack goes where nothing is yet" shipped first and was dropped by Tim on 2026-12-17: an empty bubble reads as a placeholder, so the pack is never empty. |
 | Casing | **Keep lowercase chrome.** All-caps eyebrows go. | Pen & Instrument filed lowercase chrome under voice, and voice is unchanged. Yeti's "no eyebrows, no caps" still removes the uppercased labels. |
 | Motion | **No FoilSweep.** The live dot keeps its pulse. | The sweep marks a track starting; nothing on the site starts. |
 | Site chrome | **Recolor icon, apple-icon, OG card and favicon to Yeti; `theme-color` night on 3.0 only.** | They're still the retired XL II amber-on-brown (`#edab44` on `#15110c`). 3.0 is the default, so the site's face is Yeti's. The feather mark stays. |
@@ -185,7 +185,7 @@ Pen & Instrument's forms survive; their finish changes.
 | Controls (filters, sort, pagination) | Filter states: snow text on a `rgba(233,238,247,.10)` pill when active (the app's selected tab), slush otherwise. Actions: underlined snow text. |
 | Inputs (search) | A shelf field with a frost keyline, idle placeholder, foil caret (`caret-color`). |
 | Buttons | One snow primary per page (Listen on nugs); everything else is a frost ring. |
-| Empty state | A nil sentence, as today; for a show with no setlist, the empty pack. |
+| Empty state | A nil sentence, as today; for a show with no setlist, the pack holding the show's poster (2026-12-17; it was the empty pack). |
 | Loading | Pulse lines in shelf, stilled under reduced motion. |
 | Notes/prose asides | "From the notes": a slush label over snow text between frost rules. |
 
@@ -202,8 +202,14 @@ Pen & Instrument's forms survive; their finish changes.
   show page, while that window is open, the newest logged song carries the row sticker (labeled
   "newest song logged") and a faint sale wash. Shown in the leading column when Home is wide (≥ 900px), first under the masthead on
   a phone.
-- **A show page with no setlist yet** (upcoming or tonight): the empty pack replaces "No setlist
-  has been recorded for this show yet."
+- **A show page with no setlist** (upcoming, tonight, or a past night nothing was logged
+  for): the pack replaces "No setlist has been recorded for this show." Since 2026-12-17 its
+  bubble holds the show's poster, never nothing: the same bill as tonight's, but the rule and the
+  date print in slush and snow unless the show is live (sale is "now", and a show weeks away or
+  years gone isn't). The header's 168px pack prints a small bill (city and date; the h1 beside it
+  carries the region and year). The header's status line says which of the three it is
+  (`showTense` in `lib/live.ts`): only tonight's show reads "check back soon"; a show to come
+  reads "Not played yet"; a past night reads "No setlist in the ledger" (2026-12-17).
 - **Every other show page:** no card, no bubble. A flat square beside the nameplate: the
   night's **Bandcamp cover** (linked to the release) when one is imported, else the **date
   tile** (card stock, frost keyline, radius 16, slush print: month, day heavy, year). 132px on
@@ -337,7 +343,7 @@ settings) → page forms → charts' colors → icons/OG → app name → docs.
 - The header's glass is a `::before` layer (`.yeti-bar`), not a `backdrop-filter` on the
   header: a filter there makes the header the containing block for the mobile sheet's fixed
   scrim.
-- `show-header.tsx`: date tile + nameplate + actions; the empty pack when there's no setlist.
+- `show-header.tsx`: date tile + nameplate + actions; the pack with the show's poster when there's no setlist.
 - Home (`app/page.tsx`): the two-column layout and tonight's pack.
 - Charts: re-point the elapsed-time uses of `--ember` to `--foil` and `--gap-near`
   (`the-shelf.tsx`, `stats/page.tsx`'s Most Overdue, `song/charts.tsx`, `.overdue`), chart

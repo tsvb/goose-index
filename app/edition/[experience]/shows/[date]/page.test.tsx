@@ -218,7 +218,8 @@ describe("ShowPage title and description", () => {
     const m = await meta();
     expect(m.title).toBe("Goose · Jun 25, 2025 · Venue A");
     expect(m.title).not.toContain("setlist");
-    expect(m.description).toBe("Goose at Venue A, Port Chester, NY on Wednesday, June 25, 2025. No setlist logged yet.");
+    // A past night: nothing logged, and nothing promised.
+    expect(m.description).toBe("Goose at Venue A, Port Chester, NY on Wednesday, June 25, 2025. No setlist logged.");
   });
 
   it("numbers the show on a multi-show date, so same-venue shows don't share a title", async () => {

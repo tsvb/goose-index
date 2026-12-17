@@ -13,9 +13,9 @@ import { PlainTag, RowSticker } from "../yeti";
 export function SetlistFancy({
   entries, showDate, venue, containerId = null, live = false,
 }: { entries: SetlistEntry[]; showDate: string; venue: string | null; containerId?: number | null; live?: boolean }) {
-  // Nothing logged yet: the show header already says so, beside Yeti's empty
-  // pack ("Setlist not yet in the ledger — check back soon"), so the body
-  // adds no second nil sentence.
+  // Nothing logged: the show header already says so beside the show's poster
+  // in its pack (and says whether one is coming), so the body adds no second
+  // nil sentence.
   if (entries.length === 0) return null;
   const groups = groupSets(entries);
   // While the show may be on stage, the newest logged song is the playing row:
