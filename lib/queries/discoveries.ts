@@ -177,6 +177,19 @@ export async function coachsNotes(): Promise<CoachsNoteRow[]> {
   });
 }
 
+/**
+ * An original that is a song: `is_original`, minus the jams, bracketed
+ * ambient segments, interstitials and SHELF_EXCLUDED_NAMES that elgoose also
+ * tags as originals (see originalsOnTheShelf for the conventions). Reads the
+ * songs table as `so`. Shared so every reading of "originals" drops the same
+ * rows.
+ */
+export const SONGLIKE_ORIGINAL = sql`(so.is_original = true
+        and so.name !~* '(^|\\s)jam$'
+        and so.name !~ '^[(]'
+        and so.name !~* '^interlude(\\s|$)'
+        and lower(so.name) not in (${sql.join(SHELF_EXCLUDED_NAMES.map((n) => sql`${n}`), sql`, `)}))`;
+
 export type ShelfRow = {
   songId: number;
   name: string;
@@ -215,12 +228,8 @@ export async function originalsOnTheShelf(): Promise<ShelfRow[]> {
       from performances p
       join shows sh on sh.show_id = p.show_id
       join songs so on so.song_id = p.song_id
-      where so.is_original = true
+      where ${SONGLIKE_ORIGINAL}
         and sh.show_date <= ${today()}
-        and so.name !~* '(^|\\s)jam$'
-        and so.name !~ '^[(]'
-        and so.name !~* '^interlude(\\s|$)'
-        and lower(so.name) not in (${sql.join(SHELF_EXCLUDED_NAMES.map((n) => sql`${n}`), sql`, `)})
       group by so.song_id, so.name, so.slug
       having count(*) >= ${SHELF_MIN_PLAYS}
       order by max(sh.show_date) asc, lower(so.name) asc

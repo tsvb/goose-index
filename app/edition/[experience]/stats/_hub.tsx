@@ -48,14 +48,21 @@ function Capsule({ label, parts, total }: { label: string; parts: { value: numbe
   );
 }
 
-export function CatalogAnswer({ plays, tailMax }: { plays: number[]; tailMax: number }) {
+/** `plain`: drop the card stock, for a page (Home) where the answer sits
+ * beside other findings rather than heading its own. */
+export function CatalogAnswer({ plays, tailMax, plain = false }: { plays: number[]; tailMax: number; plain?: boolean }) {
   const s: CatalogSplit | null = catalogSplit(plays, tailMax);
   if (!s) return null;
   const headShare = sharePct(s.head.plays, s.plays);
   const playText = (v: number, i: number) => (i === 0 && headShare === 50 ? "half" : `${sharePct(v, s.plays)}%`);
   const groups = [s.head, s.rest, s.tail];
   return (
-    <section className="catalog-answer mt-6 rounded-[22px] bg-[var(--card-stock)] p-5 shadow-[inset_0_0_0_1px_var(--frost)]">
+    <section
+      className={clsx(
+        "catalog-answer",
+        plain ? "mt-3" : "mt-6 rounded-[22px] bg-[var(--card-stock)] p-5 shadow-[inset_0_0_0_1px_var(--frost)]",
+      )}
+    >
       <p className="mb-3.5 text-[1.15rem] text-muted">
         <b className="font-black text-ink">{plural(s.head.songs, "song")}</b>{" "}
         {s.head.songs === 1 ? "is" : "are"} half of everything the band has played.

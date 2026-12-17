@@ -8,23 +8,26 @@ import { showHref, dateParts, locationLine } from "@/lib/queries/format";
 import { showTense } from "@/lib/live";
 import type { ShowSummary } from "@/lib/queries/shows";
 
-/** Section heading over the pen's strong rule. Chrome is lowercase; pass
- * authored content (venue names, dates) already cased as it should read. */
+/** Section heading over the pen's strong rule. Chrome is lowercase; a heading
+ * that is a question someone asks (the home page's findings) is `cased`, set
+ * as written. */
 export function SectionRule({
   title,
   href,
   linkLabel = "see all",
   seed,
+  cased = false,
 }: {
   title: React.ReactNode;
   href?: string;
   linkLabel?: string;
   seed: string;
+  cased?: boolean;
 }) {
   return (
     <div className="section-rule mb-1">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="section-rule-title text-[0.8rem] font-semibold lowercase text-ink">{title}</h2>
+        <h2 className={clsx("section-rule-title text-[0.8rem] font-semibold text-ink", !cased && "lowercase")}>{title}</h2>
         {href && (
           <Link href={href} className={clsx("shrink-0 text-[0.75rem] lowercase", chromeLink)}>
             {linkLabel}
