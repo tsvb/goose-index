@@ -1,6 +1,8 @@
 // Date helpers for elgoose "YYYY-MM-DD" strings. Parsed in UTC to stay
 // timezone-stable (the date is the calendar date of the show, no time component).
 
+import { showTense } from "@/lib/live";
+
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -74,7 +76,9 @@ export function showOfDayLabel(order: number | null, dayOrders: (number | null)[
 
 /** One-sentence description of a show page. Shared by the page's meta
     description and its MusicEvent JSON-LD so the two can't drift.
-    `ofDay` is a showOfDayLabel(), for multi-show dates. */
+    `ofDay` is a showOfDayLabel(), for multi-show dates. With no setlist, only
+    a show still to come (or tonight's) says "yet": a past night nobody
+    logged reads as not logged, not as one on its way. */
 export function showDescription(
   show: { date: string; venue: string | null; city: string | null; state: string | null; country: string | null },
   hasSetlist: boolean,
@@ -86,7 +90,7 @@ export function showDescription(
   const which = ofDay ? ` (${ofDay} that day)` : "";
   return hasSetlist
     ? `Goose setlist for ${formatLongDate(show.date)}${where ? ` at ${where}` : ""}${which}.`
-    : `Goose${where ? ` at ${where}` : ""} on ${formatLongDate(show.date)}${which}. No setlist logged yet.`;
+    : `Goose${where ? ` at ${where}` : ""} on ${formatLongDate(show.date)}${which}. No setlist logged${showTense(show.date) === "past" ? "" : " yet"}.`;
 }
 
 /** Parse "m:ss" / "h:mm:ss" track time into seconds, or null. */

@@ -10,6 +10,7 @@ import { NugsLink } from "./nugs-link";
 import { nugsShowHref, nugsWebFallback, nugsWebHref } from "@/lib/nugs";
 import { bandcampHref } from "@/lib/bandcamp";
 import { Pack, ShowPoster, ShowSquare, posterRegion } from "./yeti";
+import { showTense, type ShowTense } from "@/lib/live";
 
 /** The band's own release of this night, when they've put one out — 445 of the
  * shows have one. nugs is a subscription; Bandcamp is where buying the music
@@ -112,6 +113,27 @@ function HeaderSquare({ show, date }: { show: ShowDetail; date: string }) {
   );
 }
 
+/** The header's line for a show with no setlist, per edition. Only tonight's
+ * show may promise one ("check back soon"); a show to come hasn't been played,
+ * and a past night with nothing logged says just that. */
+const NO_SETLIST: Record<ShowTense, Record<Experience, string>> = {
+  tonight: {
+    minimal: "Setlist not yet posted",
+    functional: "Setlist not yet posted — check back soon.",
+    fancy: "Setlist not yet in the ledger — check back soon",
+  },
+  upcoming: {
+    minimal: "Not played yet",
+    functional: "Not played yet.",
+    fancy: "Not played yet",
+  },
+  past: {
+    minimal: "No setlist on file",
+    functional: "No setlist on file.",
+    fancy: "No setlist in the ledger",
+  },
+};
+
 function computeStats(date: string, setlist: SetlistEntry[]) {
   const dp = dateParts(date);
   const setNumbers = new Set(
@@ -137,6 +159,9 @@ export function ShowHeader({
   const { dp, encores, setCount, totalSecs, known } = computeStats(date, setlist);
   const loc = locationLine(show.city, show.state, show.country);
   const durationLogged = known >= setlist.length / 2 && totalSecs > 0 ? formatDuration(totalSecs) : null;
+  // Read at render. The cached show routes re-render on the edition layout's
+  // revalidate (an hour), so the line can trail the clock by about that much.
+  const noSetlist = NO_SETLIST[showTense(date)];
 
   if (experience === "minimal") {
     return (
@@ -151,9 +176,9 @@ export function ShowHeader({
               ...(show.venue ? [{ k: "Venue", v: show.venueId ? <Link href={`/venues/${show.venueId}`}>{show.venue}</Link> : show.venue }] : []),
               ...(loc ? [{ k: "Location", v: loc }] : []),
               ...(show.tour ? [{ k: "Tour", v: show.tourId ? <Link href={`/tours/${show.tourId}`}>{show.tour}</Link> : show.tour }] : []),
-              { k: "Songs", v: setlist.length === 0 ? "Setlist not yet posted" : `${setlist.length} · ${setCount} ${setCount === 1 ? "set" : "sets"}${encores > 0 ? ` + ${encores} encore${encores === 1 ? "" : "s"}` : ""}${durationLogged ? ` · ${durationLogged}` : ""}` },
+              { k: "Songs", v: setlist.length === 0 ? noSetlist.minimal : `${setlist.length} · ${setCount} ${setCount === 1 ? "set" : "sets"}${encores > 0 ? ` + ${encores} encore${encores === 1 ? "" : "s"}` : ""}${durationLogged ? ` · ${durationLogged}` : ""}` },
               ...(show.permalink ? [{ k: "Source", v: <a href={`https://elgoose.net/setlists/${show.permalink}`} target="_blank" rel="noreferrer">elgoose.net</a> }] : []),
-              // Nothing to play yet — a Listen row on an empty show is a dead end.
+              // Nothing to play — a Listen row on an empty show is a dead end.
               ...(setlist.length > 0 ? [{ k: "Listen", v: <><ShowBandcamp url={show.bandcampUrl} minimal /><ShowNugs date={date} venue={show.venue} containerId={show.nugsContainerId} hasVideo={show.nugsHasVideo} minimal /></> }] : []),
             ]}
           />
@@ -177,7 +202,7 @@ export function ShowHeader({
               {loc ? ` · ${loc}` : ""}{show.tour ? ` · ${show.tour}` : ""}
             </div>
             {setlist.length === 0 ? (
-              <div className="mt-3 text-sm font-semibold text-muted">Setlist not yet posted — check back soon.</div>
+              <div className="mt-3 text-sm font-semibold text-muted">{noSetlist.functional}</div>
             ) : (
               <>
                 <div className="mt-3 flex flex-wrap gap-1.5">
@@ -241,10 +266,10 @@ export function ShowHeader({
             </p>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[0.9rem] text-muted">
               {empty ? (
-                // Nothing logged yet — "0 songs · 0 sets" and dead Listen buttons
-                // would read like a broken page, not a pending one.
+                // Nothing logged — "0 songs · 0 sets" and dead Listen buttons
+                // would read like a broken page, not an empty one.
                 <>
-                  <span>Setlist not yet in the ledger — check back soon</span>
+                  <span>{noSetlist.fancy}</span>
                   {elgoose}
                 </>
               ) : (

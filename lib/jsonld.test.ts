@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { showJsonLd, siteJsonLd, blogPostingJsonLd } from "./jsonld";
 import type { ShowDetail, SetlistEntry } from "@/lib/queries/shows";
 
@@ -37,11 +37,24 @@ describe("showJsonLd", () => {
   });
 
   it("describes an upcoming show without claiming a setlist; ?n= past the first show", () => {
-    const ld = showJsonLd({ ...show, order: 2, sourceOrder: 2 }, []) as Record<string, unknown>;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2025-06-01T16:00:00Z"));
+    try {
+      const ld = showJsonLd({ ...show, order: 2, sourceOrder: 2 }, []) as Record<string, unknown>;
+      expect(ld.description).toBe(
+        "Goose at Madison Square Garden, New York, NY on Saturday, June 28, 2025. No setlist logged yet.",
+      );
+      expect(ld.url).toBe("https://www.gooseindex.com/shows/2025-06-28?n=2");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a past night with no setlist says it isn't logged, not that one is coming", () => {
+    const ld = showJsonLd(show, []) as Record<string, unknown>;
     expect(ld.description).toBe(
-      "Goose at Madison Square Garden, New York, NY on Saturday, June 28, 2025. No setlist logged yet.",
+      "Goose at Madison Square Garden, New York, NY on Saturday, June 28, 2025. No setlist logged.",
     );
-    expect(ld.url).toBe("https://www.gooseindex.com/shows/2025-06-28?n=2");
   });
 });
 

@@ -7,7 +7,7 @@ import { dateParts } from "@/lib/queries/format";
 // material", lifted from the Yeti app's token sheet (yeti-theme.html).
 //
 // Placement: the pack goes where something is on (tonight's show) and where
-// nothing is logged yet (a show with no setlist); every other show is a flat
+// nothing is logged (a show with no setlist); every other show is a flat
 // date tile. The pack is never empty: it always holds the show's printed
 // poster (Tim's call, 2026-12-17, over Yeti's empty pack). Stickers mark
 // states (Tonight, Live); facts get plain tags. The site plays nothing, so

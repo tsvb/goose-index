@@ -202,12 +202,14 @@ Pen & Instrument's forms survive; their finish changes.
   show page, while that window is open, the newest logged song carries the row sticker (labeled
   "newest song logged") and a faint sale wash. Shown in the leading column when Home is wide (≥ 900px), first under the masthead on
   a phone.
-- **A show page with no setlist yet** (upcoming, tonight, or a past night nothing was logged
-  for): the pack replaces "No setlist has been recorded for this show yet." Since 2026-12-17 its
+- **A show page with no setlist** (upcoming, tonight, or a past night nothing was logged
+  for): the pack replaces "No setlist has been recorded for this show." Since 2026-12-17 its
   bubble holds the show's poster, never nothing: the same bill as tonight's, but the rule and the
   date print in slush and snow unless the show is live (sale is "now", and a show weeks away or
   years gone isn't). The header's 168px pack prints a small bill (city and date; the h1 beside it
-  carries the region and year).
+  carries the region and year). The header's status line says which of the three it is
+  (`showTense` in `lib/live.ts`): only tonight's show reads "check back soon"; a show to come
+  reads "Not played yet"; a past night reads "No setlist in the ledger" (2026-12-17).
 - **Every other show page:** no card, no bubble. A flat square beside the nameplate: the
   night's **Bandcamp cover** (linked to the release) when one is imported, else the **date
   tile** (card stock, frost keyline, radius 16, slush print: month, day heavy, year). 132px on

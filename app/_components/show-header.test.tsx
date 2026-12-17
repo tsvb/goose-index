@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ShowHeader } from "./show-header";
 import type { ShowDetail, SetlistEntry } from "@/lib/queries/shows";
@@ -78,19 +78,55 @@ describe("ShowHeader nugs affordance", () => {
   }
 });
 
-describe("ShowHeader with no setlist yet", () => {
+describe("ShowHeader with no setlist", () => {
   for (const exp of ["fancy", "functional", "minimal"] as const) {
     it(`hides the Listen/Watch links and the zero stats row in ${exp}`, () => {
       const html = renderToStaticMarkup(<ShowHeader show={nugsShow} date="2024-04-20" setlist={emptySetlist} experience={exp} />);
       expect(html).not.toContain("applenugs://");
       expect(html).not.toContain("0 songs");
-      expect(html).toContain("not yet");
     });
   }
-  it("fancy keeps the elgoose source link visible while waiting", () => {
+  it("fancy keeps the elgoose source link visible", () => {
     const html = renderToStaticMarkup(<ShowHeader show={nugsShow} date="2024-04-20" setlist={emptySetlist} experience="fancy" />);
     expect(html).toContain("elgoose.net/setlists/p");
   });
+});
+
+// Only tonight's show may promise a setlist. A show to come hasn't been
+// played; a past night nobody logged (166 of them as of 12/17/2026, back to
+// 2017) says it has none on file, not that one is on its way.
+describe("ShowHeader with no setlist, by where the show stands on the clock", () => {
+  // 12/17/2026, noon ET.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-17T17:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const says = {
+    fancy: { tonight: "Setlist not yet in the ledger — check back soon", upcoming: "Not played yet", past: "No setlist in the ledger" },
+    functional: { tonight: "Setlist not yet posted — check back soon.", upcoming: "Not played yet.", past: "No setlist on file." },
+    minimal: { tonight: "Setlist not yet posted", upcoming: "Not played yet", past: "No setlist on file" },
+  };
+  const at = (date: string, experience: keyof typeof says) =>
+    renderToStaticMarkup(<ShowHeader show={{ ...nugsShow, date }} date={date} setlist={emptySetlist} experience={experience} />);
+
+  for (const exp of ["fancy", "functional", "minimal"] as const) {
+    it(`${exp}: tonight's show keeps its "not yet"`, () => {
+      expect(at("2026-12-17", exp)).toContain(says[exp].tonight);
+    });
+    it(`${exp}: a show to come says it hasn't been played, and promises nothing soon`, () => {
+      const html = at("2027-01-20", exp);
+      expect(html).toContain(says[exp].upcoming);
+      expect(html).not.toContain("soon");
+    });
+    it(`${exp}: a past night nobody logged says so, with no "yet" or "soon"`, () => {
+      const html = at("2017-12-16", exp);
+      expect(html).toContain(says[exp].past);
+      expect(html).not.toMatch(/\byet\b/i); // \b: the yeti- classes don't count
+      expect(html).not.toContain("soon");
+    });
+  }
 });
 
 describe("ShowHeader nugs.net control", () => {
@@ -189,7 +225,7 @@ describe("ShowHeader in 3.0 (Yeti)", () => {
     expect(html).toContain('<span class="yeti-poster-city" style="--chars:7">Raleigh</span>');
     expect(html).toContain('<span class="yeti-poster-region">NC</span>');
     expect(html).toContain('<span class="yeti-poster-date">fri · jun 26</span>');
-    expect(html).toContain("Setlist not yet in the ledger");
+    expect(html).toContain("No setlist in the ledger"); // 06/26/2026 is past
     expect(html).not.toContain("nugs-show");
   });
   it("prints the poster in sale only while the show is live", () => {

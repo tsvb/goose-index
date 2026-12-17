@@ -5,6 +5,7 @@ import { clsx } from "./clsx";
 import { ShowSquare } from "./yeti";
 import { chromeLink } from "./page-chrome";
 import { showHref, dateParts, locationLine } from "@/lib/queries/format";
+import { showTense } from "@/lib/live";
 import type { ShowSummary } from "@/lib/queries/shows";
 
 /** Section heading over the pen's strong rule. Chrome is lowercase; pass
@@ -57,7 +58,9 @@ export function Ledger({ children, seed }: { children: React.ReactNode; seed: st
 /** One show, one line. The whole row is the link; hover underlines the
  * display slot. A missing location reads nil ("—") over zero, per copy rule 1;
  * a missing setlist says so in words, because a run of dashes down the latest
- * shows reads as a broken sync rather than data that hasn't landed yet. */
+ * shows reads as a broken sync rather than data that hasn't landed yet. Only a
+ * show still to come, or tonight's, says "yet": a past night nobody logged
+ * reads "no setlist", not a promise. */
 /** `square` (3.0 only): the row leads with the show's square, its Bandcamp
  *  cover or the small date tile, and the date moves under the venue. */
 export function LedgerEntry({
@@ -109,7 +112,7 @@ export function LedgerEntry({
           <span className="mb-0.5 hidden max-w-[14rem] truncate sm:block">{show.tour}</span>
         )}
         <span className="block">
-          {show.songCount > 0 ? `${show.songCount} songs` : "no setlist yet"}
+          {show.songCount > 0 ? `${show.songCount} songs` : showTense(show.date) === "past" ? "no setlist" : "no setlist yet"}
           {show.hasNotes && <span className="ml-2 text-spruce">notes</span>}
         </span>
       </span>
