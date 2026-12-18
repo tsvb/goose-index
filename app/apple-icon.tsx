@@ -1,12 +1,14 @@
 import { ImageResponse } from "next/og";
+import { YETI_COLORS, YETI_PARTS } from "@/lib/yeti-mark";
 
-// The Feather mark (app/_components/marks.tsx) in snow on Yeti's night, the
-// 3.0 edition's ground (the default edition, so the site's face).
+// The yeti mark (lib/yeti-mark.ts, the same parts as icon.svg) on Yeti's night,
+// the 3.0 edition's ground (the default edition, so the site's face).
 // iOS applies its own corner mask, so the background stays solid and square.
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
 export default function AppleIcon() {
+  const p = YETI_PARTS;
   return new ImageResponse(
     (
       <div
@@ -16,22 +18,16 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#0F1424",
+          backgroundColor: YETI_COLORS.night,
         }}
       >
-        <svg
-          width="112"
-          height="112"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#E9EEF7"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
-          <path d="M16 8 2 22" />
-          <path d="M17.5 15H9" />
+        <svg width="150" height="150" viewBox="0 0 32 32">
+          <path d={p.head.d} fill={p.head.fill} />
+          <path d={p.face.d} fill={p.face.fill} />
+          {p.eyes.map((e) => (
+            <ellipse key={e.cx} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} fill={p.eyeFill} />
+          ))}
+          <path d={p.smile.d} fill="none" stroke={p.smile.stroke} strokeWidth={p.smile.width} strokeLinecap="round" />
         </svg>
       </div>
     ),

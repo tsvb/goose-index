@@ -54,7 +54,7 @@ The calls below were made on the mockups (2026-11-18), each on the recommended o
 | Material placement | **The pack where something is on, and where nothing is logged yet, always holding the show's poster; a flat square on every other show — the night's Bandcamp cover when the band has released it, else the date tile.** | Yeti's surfaces sheet: "the pack goes where something is playing", "Show page: cover flat on the shelf, no bubble". Covers are the band's own release art (2026-11-21); the site never invents art. `MonogramTile` is the app's own no-art answer. The sheet's "the empty pack goes where nothing is yet" shipped first and was dropped by Tim on 2026-12-17: an empty bubble reads as a placeholder, so the pack is never empty. |
 | Casing | **Keep lowercase chrome.** All-caps eyebrows go. | Pen & Instrument filed lowercase chrome under voice, and voice is unchanged. Yeti's "no eyebrows, no caps" still removes the uppercased labels. |
 | Motion | **No FoilSweep.** The live dot keeps its pulse. | The sweep marks a track starting; nothing on the site starts. |
-| Site chrome | **Recolor icon, apple-icon, OG card and favicon to Yeti; `theme-color` night on 3.0 only.** | They're still the retired XL II amber-on-brown (`#edab44` on `#15110c`). 3.0 is the default, so the site's face is Yeti's. The feather mark stays. |
+| Site chrome | **Recolor icon, apple-icon, OG card and favicon to Yeti; `theme-color` night on 3.0 only.** | They're still the retired XL II amber-on-brown (`#edab44` on `#15110c`). 3.0 is the default, so the site's face is Yeti's. The feather mark stays. **Changed 2026-12-18 (Tim):** the icon is now a yeti; the OG card keeps the feather. See [Site chrome](#site-chrome-site-wide). |
 | App name | **"Yeti (formerly AppleNugs)"**, exact lines below. | The only public download (v1.5) still installs as AppleNugs and registers only `applenugs://`. Copy must not outrun that. |
 
 ## Color
@@ -324,11 +324,17 @@ plans and specs under `docs/archive/superpowers/` stay as written (history).
 ## Site chrome (site-wide)
 
 - `app/icon.svg`, `app/apple-icon.tsx`: the feather mark in snow on a night tile (the same
-  `rx` and stroke as today).
+  `rx` and stroke as today). **As built (2026-12-18):** replaced by a yeti, Tim's call. It has a
+  shaggy snow head, a card-stock face mask, sale-yellow eyes and a snow smile, on the same night
+  tile. The parts live in `lib/yeti-mark.ts`; `npm run icons` writes `icon.svg` and
+  `favicon.ico` from them, and `apple-icon.tsx` draws the same parts. `app/site-icons.test.ts`
+  fails if `icon.svg` drifts from the module. The OG card still carries the feather beside the
+  wordmark.
 - `app/opengraph-image.tsx`: night ground, the top-edge snow glow, the wordmark in heavy snow,
   the rules in frost instead of amber, in the image renderer's built-in sans (Satori can't use
   `ui-rounded`, and the card makes no network request).
-- `app/favicon.ico`: regenerated from the new `icon.svg`.
+- `app/favicon.ico`: regenerated from the new `icon.svg`. Since 2026-12-18 it holds 16, 32 and
+  48px PNGs (it held one 32px image before).
 - `theme-color`: `#0F1424` on 3.0 only, via `generateViewport` reading the edition cookie. 2.0
   and 1.0 set none, as today. **As built (2026-12-18):** pages no longer read the cookie. Since 2026-11-20
   `proxy.ts` reads it and rewrites each request to `/edition/<experience>/…`, so pages cache as
