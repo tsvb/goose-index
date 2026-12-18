@@ -4,8 +4,7 @@
 
 `DATABASE_URL` in `.env` moves. It has pointed at **the production database** (Neon
 until 2026-08-29, **Supabase** since) —
-and, as of 2026-08-17, at **localhost** (a Homebrew `postgresql@16`; this machine has no
-docker, so `npm run db:up`'s compose file does not run here). Do not assume either
+and, as of 2026-08-17 on the Mac, at **localhost**. Do not assume either
 direction. Assuming "it's local" when it is Neon is the belief that loses a database;
 assuming "it's production" when it is local merely wastes caution — so when in doubt,
 assume production.
@@ -16,13 +15,16 @@ of this section each asserted a permanent truth about `.env` ("local is separate
 "it is always production") and both went stale the moment `.env` changed — a doc about
 `.env` cannot outrun an edit to `.env`.
 
-To start the local database on this machine:
+The local database differs by machine. Don't assume which one you're on: check for
+`docker` and `brew` on the path.
 
-```bash
-brew services run postgresql@16
-```
-
-(`npm run db:up` starts a docker Postgres instead, on machines that have docker.)
+- **The Mac** has no docker; its local database is a Homebrew `postgresql@16`:
+  ```bash
+  brew services run postgresql@16
+  ```
+- **The Windows machine** has Docker Desktop and no Homebrew. `npm run db:up` starts the
+  `docker-compose.yml` Postgres (`npm run db:down` stops it). As of 2026-12-18 it had no
+  `.env` at all, so `cp .env.example .env` comes first, and that points at localhost.
 
 In a Claude Code cloud session (the `goose-index` environment), Postgres 16 is installed
 but not running when the session starts — the setup script creates the role and database,

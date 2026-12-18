@@ -87,7 +87,7 @@ for audio, or `https://play.nugs.net/watch/release/<containerID>` for video (the
 button, gated on `nugs_has_video`). Those URL shapes were read from play.nugs.net's own
 router table, not inferred — the API's own `pageURL` field is a dead legacy path that 301s
 to `/404/`, so don't build links from it. Full evidence trail:
-`docs/superpowers/specs/2026-08-18-nugs-web-links-design.md`.
+`docs/archive/superpowers/specs/2026-08-18-nugs-web-links-design.md`.
 
 Only shows with no resolved containerID still fall back to the old behavior: a
 `play.nugs.net` search for `Goose <date>`. Two things haven't changed: **play.nugs.net

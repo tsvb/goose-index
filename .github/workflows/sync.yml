@@ -74,7 +74,7 @@ jobs:
       # its own is an alert that trains you to ignore alerts. It goes amber
       # instead, which is what "the sync worked, the courtesy call didn't" is.
       # The window where the secret is set here but not yet on Vercel (deploy
-      # step 3 vs step 5 in docs/DEPLOY.md) lands here as a 501, not a failure.
+      # step 5 vs step 4 in docs/DEPLOY.md) lands here as a 501, not a failure.
       - name: Refresh the site's query cache
         env:
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}

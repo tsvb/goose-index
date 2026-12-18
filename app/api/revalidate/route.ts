@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
  * Constant-time bearer check. `===` returns on the first differing byte, which
  * hands the secret to anyone who can time the response — and the prize here is
  * the ability to drop the catalog cache at will, i.e. to point every page render
- * at Neon, which is the one cost this cache exists to avoid.
+ * at the database, which is the one cost this cache exists to avoid.
  *
  * Comparing SHA-256 digests rather than the strings keeps both operands 32 bytes,
  * so `timingSafeEqual` never throws on a length mismatch and the length of the

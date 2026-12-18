@@ -8,15 +8,15 @@ _Session date: 2026-07-12._
 >
 > Closed on 2026-07-13:
 > - **Deploy hardening** — `vercel-build` now runs `db:migrate && next build`, gated to
->   production. See [`DEPLOY.md`](DEPLOY.md).
+>   production. See [`DEPLOY.md`](../DEPLOY.md).
 > - **Non-songs on The Shelf** — jams, bracketed segments and interstitials are filtered
 >   by naming convention in `lib/queries/discoveries.ts`.
 > - **The flat day-of-week chart** — re-cut as a dial reading deviation from the week's mean,
 >   with spoke thickness carrying sample size.
-> - **Coach's notes** — the pipeline is documented in [`SETUP.md`](SETUP.md); re-run it to
+> - **Coach's notes** — the pipeline is documented in [`SETUP.md`](../SETUP.md); re-run it to
 >   pick up new releases.
 >
-> For current state see [`../README.md`](../README.md) and [`DEPLOY.md`](DEPLOY.md).
+> For current state see [`../README.md`](../../README.md) and [`DEPLOY.md`](../DEPLOY.md).
 
 ## TL;DR (as of 2026-07-12)
 
@@ -130,7 +130,7 @@ string. `docs/DEPLOY.md` now has a "Schema changes" warning.
    than the weekend's and a chart that hides that is overclaiming.
 
 4. **[Ongoing] Refreshing coach's notes as new shows post.** Re-run the pipeline — now
-   documented in [`SETUP.md`](SETUP.md) — or fold it into the nightly Action. On macOS the
+   documented in [`SETUP.md`](../SETUP.md) — or fold it into the nightly Action. On macOS the
    Python scraper needs certs:
    `SSL_CERT_FILE=$(python3 -c 'import certifi;print(certifi.where())') npm run scrape-bandcamp`.
 

@@ -3,7 +3,7 @@ import { shouldSkipMigrations } from "./migrate-gate";
 
 // This gate is the only thing standing between an unmerged branch and the
 // production schema: Vercel scopes DATABASE_URL to Preview *and* Production,
-// and both point at the same Neon database. Inverting it would let any pushed
+// and both point at the same production database. Inverting it would let any pushed
 // branch migrate prod. Pin the polarity of every case.
 describe("shouldSkipMigrations", () => {
   it("runs migrations for a production Vercel build", () => {
