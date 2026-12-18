@@ -137,8 +137,8 @@ nugs.net ────(nightly Action: import-nugs)──────┼──▶
 Bandcamp ────(monthly Action: bandcamp.yml)─────┘
 ```
 
-The web app **reads**, with one exception: while a show could be on stage, a page view can
-trigger a debounced re-pull of tonight's setlist from elgoose (at most once a minute,
+The web app **reads**, with one exception: while a show could be on stage, a page view on the
+production deployment can trigger a debounced re-pull of tonight's setlist from elgoose (at most once a minute,
 however many people are watching). Pages are cached HTML (ISR): `proxy.ts` puts the edition
 in the path, so no page reads a cookie, and catalog queries sit in a one-hour data cache under
 that. Most page loads never touch the database; a live show busts just that night's cache.

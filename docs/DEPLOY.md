@@ -17,7 +17,9 @@ Goose Index runs as a **Next.js app on [Vercel](https://vercel.com)** reading fr
 
 The web app **reads**, with one exception: during the live window a page view can trigger
 `maybeLiveSync` (`lib/sync/maybe-live.ts`), a re-pull of tonight's setlist debounced to
-once a minute by an atomic claim on `live_sync_state`. Catalog queries are cached for an
+once a minute by an atomic claim on `live_sync_state`. Only the production deployment
+pulls (`liveSyncWrites`, the same fail-closed polarity as the migrate gate); a preview
+reports the show as live and reads what production wrote. Catalog queries are cached for an
 hour, so page loads rarely open a database connection at all. Every other **write** happens
 out of band via the sync job, and a failed live pull never fails a page, so page loads
 never depend on the elgoose API being up.
@@ -108,9 +110,8 @@ then, and the cost of a missed bust is at most an hour of staleness.
   scoped to Preview *and* Production. The build no longer needs it (`next build` opens
   no connection; CI builds with none set), but a preview's pages render against the
   database on request, so a preview without one builds and then fails every page that
-  reads data. Safe because previews write no more than production does (the live pull above,
-  which nothing gates to production), and the migrate gate (below) means a preview build can
-  never touch the schema. (Until 2026-11-19 the build prerendered
+  reads data. Safe because previews never write: the live pull above runs only on
+  production, and the migrate gate (below) means a preview build can never touch the schema. (Until 2026-11-19 the build prerendered
   `/sitemap.xml` and did need the string: that is how the Vercel check on every PR was
   red for a day after the Supabase move.)
 - **Know what your local `.env` points at before you connect.** It moves, so no doc —

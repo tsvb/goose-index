@@ -7,7 +7,8 @@ import { maybeLiveSync } from "@/lib/sync/maybe-live";
 // page calls it before each re-render (LiveRefresh), so the render shows the
 // pull that just finished rather than the one before it. Safe to
 // expose unauthenticated — it can only pull public elgoose data for tonight,
-// at most once per debounce window.
+// at most once per debounce window, and only on the production deployment
+// (liveSyncWrites in lib/sync/maybe-live.ts); a preview answers readOnly.
 export const dynamic = "force-dynamic";
 
 /**
