@@ -26,48 +26,29 @@ The statistics pages don't use a chart library. Every mark is hand-rolled SVG, b
 **each question gets the form its number actually is**: a duration is drawn as a length, a
 cycle as a dial, a level as a track with a threshold.
 
-<table>
-<tr>
-<td width="50%">
-
 **The shelf**: originals gathering dust. The pink ring closes as the gap since the last play
 grows (past a year it gets a halo); the disc inside is how big a song is. A big disc inside a
 closed ring is a staple the band has stopped playing.
 
-</td>
-<td width="50%">
+![Ten discs, each inside a pink ring that closes as the gap since the song's last play grows](docs/assets/shelf.png)
 
 **Which night runs hottest?**: jams per show by weekday, read against the week's own mean.
 Spoke *thickness* is how many shows stand behind each reading, because the hottest night
-rests on far fewer shows than the busiest one.
+rested on far fewer shows than the busiest one when this was captured.
 
-</td>
-</tr>
-<tr>
-<td><img src="docs/assets/shelf.png" alt="Ten discs, each inside a pink ring that closes as the gap since the song's last play grows"></td>
-<td><img src="docs/assets/dial.png" alt="A seven-spoke dial plotting each weekday's jams per show against the week's mean, with spoke thickness for sample size"></td>
-</tr>
-<tr>
-<td width="50%">
+![A seven-spoke dial plotting each weekday's jams per show against the week's mean, with spoke thickness for sample size](docs/assets/dial.png)
 
 **Deepest venues**: jam share is a level, so each room gets a track with a notch at 30%, and
 the track turns yellow past it. The play counts stay in text underneath, so three hot shows
 can't fake a deep room.
 
-</td>
-<td width="50%">
+![Ten venue tracks, two of them past the 30% notch and lit yellow](docs/assets/venue-levels.png)
 
 **The set as a strip**: each song is as wide as it is long, segued songs fuse into one
 piece, and jams are yellow. The shape of a night is visible without reading twenty-four track
 times.
 
-</td>
-</tr>
-<tr>
-<td><img src="docs/assets/venue-levels.png" alt="Ten venue tracks, two of them past the 30% notch and lit yellow"></td>
-<td><img src="docs/assets/setlist-strip.png" alt="A set drawn as a strip of rounded pieces sized by duration, segued songs fused and jams in yellow, above the song list"></td>
-</tr>
-</table>
+![A set drawn as a strip of rounded pieces sized by duration, segued songs fused and jams in yellow, above the song list](docs/assets/setlist-strip.png)
 
 *3.0, captured from [gooseindex.com](https://www.gooseindex.com) on 2026-12-18. The live pages
 recompute nightly, so the readings above will have moved; see
@@ -117,16 +98,16 @@ The design record for 3.0, round by round, is
 
 ## What it does
 
-<img src="docs/assets/home.png" width="640" alt="The home page between tours: a poster for the next show, the last run's setlists, debuts and long-gap returns, and the songs gone longer than ever">
+![The home page between tours: a poster for the next show, the last run's setlists, debuts and long-gap returns, and the songs gone longer than ever](docs/assets/home.png)
 
 | | |
 |---|---|
 | **Home** | What's going on with Goose right now: tonight's show, the tour in progress, or the gap between tours; where the band left off (its debuts and long-gap returns); the songs that have been gone longer than ever; what the year debuted. Every number is computed at render. |
-| **Shows** | Every show, with full setlists (segues, jams, track times, footnotes) plus the set drawn as a length above them. In 3.0 a released night wears its Bandcamp cover (else a date tile), and a show with no setlist yet is printed as a gig poster. |
+| **Shows** | Every show, with full setlists (segues, jams, track times, footnotes) plus the set drawn as a length above them. In 3.0 a released night wears its Bandcamp cover (else a date tile), and a show without a setlist is printed as a gig poster. |
 | **Songs** | Per-song history: every performance, gaps, debuts, bust-outs, covers. |
 | **Stats** | Six cuts — Most Played, Rarities, Most Overdue, Debuts, Set Stats, and [Oracle](https://www.gooseindex.com/stats/oracle). |
 | **Browse** | By venue, tour, year, and On This Day. Full-text search. |
-| **Listen** | Each show links to its nugs.net recording (listen, and watch where there's video) and its Bandcamp release, and can hand off to the [Yeti](https://github.com/tsvb/yeti) player. How the links resolve: [/listen-links](https://www.gooseindex.com/listen-links). |
+| **Listen** | Each show links to nugs.net (straight to the recording when nugs has it, with Watch where there's video; otherwise a nugs search for the date), to its Bandcamp release when there is one, and can hand off to the [Yeti](https://github.com/tsvb/yeti) player. How the links resolve: [/listen-links](https://www.gooseindex.com/listen-links). |
 | **Live** | While a show is on stage, the setlist re-pulls from elgoose and the page refreshes itself. |
 | **Blog** | Notes from the desk. Markdown files in the repo, a bespoke engine ([`lib/blog/`](lib/blog)), full-post [RSS](https://www.gooseindex.com/blog/feed.xml). Authoring guide: [`docs/BLOG.md`](docs/BLOG.md). |
 
@@ -156,11 +137,13 @@ nugs.net ────(nightly Action: import-nugs)──────┼──▶
 Bandcamp ────(monthly Action: bandcamp.yml)─────┘
 ```
 
-The web app only ever **reads**. Pages are cached HTML (ISR): `proxy.ts` puts the edition
+The web app **reads**, with one exception: while a show could be on stage, a page view can
+trigger a debounced re-pull of tonight's setlist from elgoose (at most once a minute,
+however many people are watching). Pages are cached HTML (ISR): `proxy.ts` puts the edition
 in the path, so no page reads a cookie, and catalog queries sit in a one-hour data cache under
 that. Most page loads never touch the database; a live show busts just that night's cache.
-Every write happens out of band in the Actions, so page loads never depend on elgoose, nugs or
-Bandcamp being up.
+Every other write happens out of band in the Actions, and a failed live pull never fails a
+page, so page loads never depend on elgoose, nugs or Bandcamp being up.
 
 - **Next.js (App Router) + TypeScript** — server-rendered. No client-side charting library; every
   chart is SVG against role tokens, so it reskins with the edition.

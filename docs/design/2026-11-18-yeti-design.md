@@ -1,9 +1,10 @@
 # Yeti — the 3.0 edition in the player's look
 
 - **Date:** 2026-11-18
-- **Status:** approved by Tim 2026-11-19 (with the font call below). Round 1 was implemented on
-  `redesign/yeti`; Rounds 2–8, the Bandcamp covers (2026-11-21) and the show posters
-  (2026-12-17) landed later on their own branches, and all of it is on `main`. Where the build
+- **Status:** approved by Tim 2026-11-19 (with the font call below). Rounds 1–3 were implemented on
+  `redesign/yeti` (#45); Rounds 4–7 on `yeti/*` branches (#47–#50); the Bandcamp covers
+  (2026-11-21, #56), Round 8 and the show posters (2026-12-17, #70–#71) on their own branches.
+  All of it is on `main`. Where the build
   diverged from a round's first draft, this file was updated to match what shipped. Round 1's
   sections describe Round 1; where a later round replaced one, an "As built" note says so.
 - **Branch:** `redesign/yeti` (from `origin/main` at `95210b9`)

@@ -25,7 +25,8 @@ target. `verify` is what tells you the data is sound.
 **Check the target before any write.** `.env` moves between localhost and the production
 database. `db:migrate`, `sync`, `audit-source`, `bandcamp-known-ids` and every `import-*`
 script print their target host before they touch anything; trust that line. `npm run dev`
-prints nothing, so read `.env` yourself before pointing a dev server anywhere.
+and `npm run backfill-slugs` (which writes) print nothing, so read `.env` yourself before
+pointing either anywhere.
 
 ## Useful commands
 - `npm test` — offline test suite (fixtures + in-memory PGlite; no network/DB needed)
