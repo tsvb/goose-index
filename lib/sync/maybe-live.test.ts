@@ -98,4 +98,46 @@ describe("maybeLiveSync", () => {
     expect(status.live).toBe(true);
     expect(status.error).toContain("elgoose down");
   });
+
+  // Previews read the production database. A preview that pulled would write
+  // tonight's setlist into it from an unreviewed branch.
+  it("a preview deployment reports the show but neither claims nor pulls", async () => {
+    await seedShow();
+    const { maybeLiveSync } = await import("./maybe-live");
+    const { sql } = await import("drizzle-orm");
+    await ctx.db.execute(sql`update live_sync_state set last_run_at = now() - interval '10 minutes'`);
+    const before = await ctx.db.execute(sql`select last_run_at::text as at from live_sync_state where id = 1`);
+    let fetched = false;
+    const client = { async fetchMethod<T>(): Promise<T[]> { fetched = true; return [] as T[]; } };
+
+    const status = await maybeLiveSync({
+      db: ctx.db, now: SHOW_NIGHT, client, env: { VERCEL: "1", VERCEL_ENV: "preview" },
+    });
+
+    expect(status).toEqual({ live: true, date: "2026-07-04", readOnly: true });
+    expect(fetched).toBe(false);
+    const after = await ctx.db.execute(sql`select last_run_at::text as at from live_sync_state where id = 1`);
+    expect(after).toEqual(before);
+  });
+});
+
+describe("liveSyncWrites", () => {
+  it("lets the production deployment pull", async () => {
+    const { liveSyncWrites } = await import("./maybe-live");
+    expect(liveSyncWrites({ VERCEL: "1", VERCEL_ENV: "production" })).toBe(true);
+  });
+
+  it("keeps previews and unknown Vercel envs read-only (fails closed)", async () => {
+    const { liveSyncWrites } = await import("./maybe-live");
+    expect(liveSyncWrites({ VERCEL: "1", VERCEL_ENV: "preview" })).toBe(false);
+    expect(liveSyncWrites({ VERCEL: "1", VERCEL_ENV: "development" })).toBe(false);
+    expect(liveSyncWrites({ VERCEL: "1" })).toBe(false);
+    expect(liveSyncWrites({ VERCEL: "1", VERCEL_ENV: "" })).toBe(false);
+  });
+
+  it("is inert off Vercel, so a local dev server still pulls", async () => {
+    const { liveSyncWrites } = await import("./maybe-live");
+    expect(liveSyncWrites({})).toBe(true);
+    expect(liveSyncWrites({ VERCEL_ENV: "preview" })).toBe(true);
+  });
 });

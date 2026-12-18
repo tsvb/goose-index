@@ -12,8 +12,28 @@ export interface LiveStatus {
   live: boolean;
   date?: string;
   claimed?: boolean;
+  /** This deployment may not write, so it read the show and pulled nothing. */
+  readOnly?: boolean;
   summary?: LiveSyncSummary;
   error?: string;
+}
+
+/**
+ * Whether this deployment may run the live pull, which writes the setlist and
+ * the debounce claim.
+ *
+ * Vercel scopes `DATABASE_URL` to Preview *and* Production, and both resolve to
+ * the same production database, so a preview that pulled would write into it
+ * from code nobody has reviewed. Only production pulls, and on Vercel this
+ * fails closed: an env it doesn't recognize is read-only. Same polarity as
+ * `scripts/migrate-gate.ts`.
+ *
+ * Off Vercel (`VERCEL` unset: `npm run dev`, tests) this is inert, so a local
+ * dev server keeps pulling into whatever database `.env` names.
+ */
+export function liveSyncWrites(env: Record<string, string | undefined>): boolean {
+  if (!env.VERCEL) return true;
+  return env.VERCEL_ENV === "production";
 }
 
 /** Minimum seconds between elgoose pulls, no matter how many visitors. */
@@ -45,7 +65,12 @@ function claimRows(result: unknown): unknown[] {
  * else returns immediately. A crash after a claim just skips one window.
  * Never throws — a failed live refresh must never take down a page render.
  */
-export async function maybeLiveSync(deps?: { db?: AppDb; now?: Date; client?: ElgooseClient }): Promise<LiveStatus> {
+export async function maybeLiveSync(deps?: {
+  db?: AppDb;
+  now?: Date;
+  client?: ElgooseClient;
+  env?: Record<string, string | undefined>;
+}): Promise<LiveStatus> {
   const d = (deps?.db ?? db) as AppDb;
   const date = liveCandidateDate(deps?.now ?? new Date());
   if (!date) return { live: false };
@@ -60,6 +85,9 @@ export async function maybeLiveSync(deps?: { db?: AppDb; now?: Date; client?: El
         .where(eq(schema.shows.showDate, date)).limit(1),
     { tags: [CATALOG_TAG, showDateTag(date)] });
     if (known.length === 0) return { live: false, date };
+    // A preview still reports the show as live, so its open tabs keep
+    // refreshing and pick up what production's pulls write.
+    if (!liveSyncWrites(deps?.env ?? process.env)) return { live: true, date, readOnly: true };
 
     const claimed = claimRows(await d.execute(sql`
       insert into live_sync_state (id, last_run_at, last_date)
