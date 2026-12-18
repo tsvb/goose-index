@@ -16,8 +16,8 @@ const limitRead = createLimiter(READ_CONCURRENCY);
  * Next.js Data Cache tag for every catalog read. The nightly sync (and the
  * optional /api/revalidate webhook) bust this so a write becomes visible
  * without waiting for the TTL. Live-show pulls use the narrower show tags
- * instead — busting the whole catalog every minute would keep Neon awake
- * for every other page during a show.
+ * instead — busting the whole catalog every minute would send every other
+ * page's reads back to the database during a show.
  */
 export const CATALOG_TAG = "catalog";
 
@@ -84,11 +84,12 @@ export type CachedQueryOpts = {
 };
 
 /**
- * Cache a read against Neon for the Next.js Data Cache.
+ * Cache a read against the database for the Next.js Data Cache.
  *
- * Pages stay `force-dynamic` because the experience cookie is a Dynamic API,
- * so HTML cannot be ISR'd — but the queries can. Hits never open a Postgres
- * connection, which is what lets Neon scale to zero between visitors.
+ * Pages are ISR'd (proxy.ts puts the edition in the path), and this cache sits
+ * under them: it serves the renders that do happen (a page revalidating, the
+ * browse pages' query strings, tonight's live page). Hits never open a Postgres
+ * connection, which keeps the managed database's connections and egress low.
  */
 export async function cachedQuery<T>(
   key: string,

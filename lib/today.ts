@@ -5,7 +5,8 @@
  * on this day, every `show_date <= today` aggregate — answers from here.
  *
  * **Never ask Postgres.** `current_date` follows the database server's
- * timezone, which is not the band's: Neon (production) runs UTC, and a local
+ * timezone, which is not the band's: the managed production database (Supabase,
+ * Neon before it) runs UTC, and a local
  * Homebrew Postgres runs whatever the laptop is set to. So "today" meant
  * different days in dev and prod, and in production it rolled over at 8pm ET —
  * which is how the shows page came to call tomorrow's show "tonight's show"

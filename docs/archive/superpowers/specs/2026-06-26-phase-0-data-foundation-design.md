@@ -6,12 +6,12 @@ _Date: 2026-06-26 · Status: approved, ready for implementation planning_
 
 Goose Almanac is a non-commercial fan site aggregating data and stats about the band
 Goose, inspired in spirit by dmbalmanac.com. The full roadmap is five phases (see
-[README](../../../README.md)); this spec covers **Phase 0**, the invisible data
+[README](../../../../README.md)); this spec covers **Phase 0**, the invisible data
 foundation that every later phase stands on.
 
 The live-performance record comes from the keyless **elgoose.net v2 API** (the spine),
 later enriched by Spotify (Phase 2) and nugs deep-links (Phase 1). Full source analysis
-lives in [`docs/research/2026-06-26-data-landscape.md`](../../research/2026-06-26-data-landscape.md).
+lives in [`docs/research/2026-06-26-data-landscape.md`](../../../research/2026-06-26-data-landscape.md).
 
 **Audience:** public but low-key, non-commercial. This fits the elgoose licensing
 posture: cache our own copy, attribute prominently, stay non-commercial.
@@ -161,7 +161,7 @@ Run after `sync`; exits non-zero on any failure. Checks:
 > songs referenced by setlists are missing from `songs.json` (legacy ids), so the sync
 > backfills songs from setlist rows. Earliest Goose show is 2014-09-27 (2012-01-12 is a
 > non-Goose record); performances floor is 6000 (true count ~7,416). See
-> [data-landscape research](../../research/2026-06-26-data-landscape.md).
+> [data-landscape research](../../../research/2026-06-26-data-landscape.md).
 - **No orphans / no duplicate positions** within a show+set.
 
 ## Testing strategy (test-first)

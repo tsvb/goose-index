@@ -9,15 +9,12 @@ It does not, and cannot, license the data this site displays:
     community database at elgoose.net and belongs to that community.
     https://elgoose.net
 
-  * Show notes ("From the coach's desk") are Goose's own liner notes, taken
-    from their official Bandcamp releases, and belong to the band.
+  * Show notes ("From the coach's desk") are Goose's own liner notes, and the
+    cover art shown on show pages is the band's release art. Both are taken
+    from their official Bandcamp releases and belong to the band; the art is
+    linked from Bandcamp, not copied into this repository.
     https://goosetheband.bandcamp.com
 
 Both are used here for a non-commercial fan project and are credited on every
 page. Goose is not affiliated with this project.
 
-Nor does it cover the typefaces in app/fonts, which are distributed under the
-SIL Open Font License 1.1 (the license texts are in that directory):
-
-  * Newsreader — The Newsreader Project Authors.
-  * IBM Plex Sans — IBM Corp.

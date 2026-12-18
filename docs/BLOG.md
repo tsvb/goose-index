@@ -97,7 +97,8 @@ the live page that computes it instead.
 | `lib/blog/posts.ts` | content dir → sorted, validated posts |
 | `lib/blog/content.test.ts` | CI gate: parses every real post |
 | `app/_components/post-body.tsx` | AST → React, `.post-prose` typography |
-| `app/blog/…` | index, post pages (all three editions), RSS route |
+| `app/edition/[experience]/blog/…` | index and post pages, one route per edition (`proxy.ts` rewrites `/blog` there) |
+| `app/blog/feed.xml/route.ts` | the RSS route, built once per deploy |
 
 One deployment quirk worth knowing: the content directory is read with `fs`
 at request time, so `next.config.ts` lists it in `outputFileTracingIncludes`.

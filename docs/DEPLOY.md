@@ -102,11 +102,13 @@ then, and the cost of a missed bust is at most an hour of staleness.
   Supabase advisor flags "RLS enabled, no policy" as INFO; that's the intended state.
   **A future migration that creates a table must also enable RLS on it.**
 - **Preview deployments read the production database.** `DATABASE_URL` on Vercel is
-  scoped to Preview *and* Production — the build prerenders `/sitemap.xml`, which
-  needs a connection string, so a preview without one fails to build at all (that is
-  how the Vercel check on every PR was red for a day after the Supabase move). Safe
-  because previews only read, and the migrate gate (below) means a preview build can
-  never touch the schema.
+  scoped to Preview *and* Production. The build no longer needs it (`next build` opens
+  no connection; CI builds with none set), but a preview's pages render against the
+  database on request, so a preview without one builds and then fails every page that
+  reads data. Safe because previews only read, and the migrate gate (below) means a
+  preview build can never touch the schema. (Until 2026-11-19 the build prerendered
+  `/sitemap.xml` and did need the string: that is how the Vercel check on every PR was
+  red for a day after the Supabase move.)
 - **Know what your local `.env` points at before you connect.** It moves, so no doc —
   this one included — can tell you where it points today. `npm run db:migrate`,
   `npm run sync` and every `import-*` script print their target host before they touch
@@ -134,6 +136,8 @@ The schema (drizzle migrations 0000–0004) was applied via the Supabase managem
 API, and drizzle's journal (`drizzle.__drizzle_migrations`) was seeded with the same
 five entries a local `npm run db:migrate` writes — so migrate runs against Supabase
 are no-ops until a *new* migration lands. RLS was enabled on all tables (see above).
+Later migrations arrive the ordinary way, through the production build's migrate
+step: 0005 (`shows.bandcamp_art_id`, the cover art) landed on 2026-11-21.
 
 The **data** is not copied from Neon; it's rebuilt from source by the Actions in
 step 5. To load it, run (from the repo's Actions tab):
@@ -215,4 +219,4 @@ The canonical origin is the `SITE_URL` constant in `lib/site.ts`; `app/sitemap.t
   DATABASE_URL='<supabase-url>' npm run db:migrate
   ```
   (Before this was wired up, the Oracle `coach_notes` columns shipped ahead of their
-  migration and 500'd the route — see `docs/handoff-2026-07-12-oracle.md`.)
+  migration and 500'd the route — see `docs/archive/handoff-2026-07-12-oracle.md`.)

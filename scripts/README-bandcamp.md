@@ -1,13 +1,17 @@
 # Goose Bandcamp scrape → import pipeline
 
-Two-step: a Python scraper that pulls every release from
-`goosetheband.bandcamp.com` into `data/`, then a Node importer that writes the
-`coach_notes`, `bandcamp_url`, and `bandcamp_album_id` columns on matching
-`shows` rows.
+A Python scraper pulls every release from `goosetheband.bandcamp.com` into `data/`.
+Two Node importers then load it:
 
-The scraper is verified against the full catalog:
+- `scripts/import-albums.ts` writes the discography into `albums` / `album_tracks`
+  (behind `/songs?sort=album`).
+- `scripts/import-bandcamp.ts` writes `bandcamp_url`, `bandcamp_album_id`,
+  `bandcamp_art_id` (the cover art on 3.0's show squares) and `coach_notes` on matching
+  `shows` rows.
+
+The scraper was verified against the full catalog as of 2026-07-12:
 **507 releases / 464 live shows / 6,212 tracks / 5,714 setlist songs /
-1,612 coach's-note footnotes.**
+1,612 coach's-note footnotes.** The counts below are from the same run.
 
 ## Run it
 
@@ -17,9 +21,17 @@ npm run scrape-bandcamp -- --limit 15      # smoke test
 npm run scrape-bandcamp -- --live-only     # skip the 43 studio releases
 npm run scrape-bandcamp -- --refresh       # ignore the cache, re-fetch everything
 
+npm run import-albums -- data/albums.jsonl                # discography
 npm run import-bandcamp -- data/albums.jsonl              # upsert into shows
 npm run import-bandcamp -- data/albums.jsonl --dry-run    # report without writing
 ```
+
+**Incremental runs.** `--skip-ids-file <file>` skips album ids already imported, so a
+normal month fetches a handful of releases instead of ~500. The monthly
+`.github/workflows/bandcamp.yml` writes that file from the database first
+(`npm run bandcamp-known-ids -- data/known-album-ids.txt`); its manual "full" option
+skips that step for a complete rescan. The trade-off: an edit to an already-imported
+release's notes is only picked up by a full run.
 
 The importer matches on `show_date`; multi-show days use the trailing `-N`
 convention in the bandcamp slug (`…-uk-2` → `show_order = 2`) with a safe
@@ -31,9 +43,6 @@ Every page is cached to `data/cache/`, so the run is **resumable**: kill it and 
 and it picks up where it left off. Re-parsing 507 cached albums takes about two seconds,
 which is what makes iterating on the parser tolerable. Going forward you only pay for the
 handful of new shows.
-
-`warm_cache.py <seconds>` fetches in time-boxed chunks if you'd rather not hold a single
-long-running process open.
 
 ## Outputs (`./data/`)
 
@@ -47,7 +56,9 @@ long-running process open.
 | `types.ts` | TypeScript interfaces matching `albums.jsonl`. |
 | `report.txt` | Coverage stats plus every row the parser wasn't confident about. Read this. |
 
-`import.ts` is a Node/Postgres upsert keyed on `album_id` — safe to re-run after each new show.
+Both importers are upserts (`import-albums` keyed on `album_id`, `import-bandcamp` on the
+matched show), so they're safe to re-run after each new show. Both print their target
+database host before writing.
 
 ## Data model
 

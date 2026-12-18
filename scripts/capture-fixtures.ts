@@ -1,6 +1,6 @@
 import { writeFile, mkdir } from "node:fs/promises";
 
-const UA = "GooseAlmanac/0.1 (fixture capture; goose almanac fan project)";
+const UA = "GooseIndex/1.0 (+https://github.com/tsvb/goose-index; fixture capture)";
 const BASE = "https://elgoose.net/api/v2";
 const DIR = "lib/elgoose/__fixtures__";
 

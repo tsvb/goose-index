@@ -23,80 +23,75 @@ Setlists with segues and jams, songs, venues, tours — and statistics that don'
 ## The charts are the point
 
 The statistics pages don't use a chart library. Every mark is hand-rolled SVG, because
-**each question gets the form its number actually is** — a duration is drawn as a length, a
-cycle as a dial, a level as a meter.
+**each question gets the form its number actually is**: a duration is drawn as a length, a
+cycle as a dial, a level as a track with a threshold.
 
 <table>
 <tr>
 <td width="50%">
 
-**The shelf** — originals gathering dust. The ring is how long since the last play; the tape
-on the hub is how big a song is. A thick spool inside a closed ring is a staple the band has
-stopped playing.
+**The shelf**: originals gathering dust. The pink ring closes as the gap since the last play
+grows (past a year it gets a halo); the disc inside is how big a song is. A big disc inside a
+closed ring is a staple the band has stopped playing.
 
 </td>
 <td width="50%">
 
-**Which night runs hottest?** — jams per show by weekday, read against the week's own mean.
+**Which night runs hottest?**: jams per show by weekday, read against the week's own mean.
 Spoke *thickness* is how many shows stand behind each reading, because the hottest night
-rests on far fewer shows than the quietest one.
+rests on far fewer shows than the busiest one.
 
 </td>
 </tr>
 <tr>
-<td><img src="docs/assets/shelf.png" alt="Ten cassette spools; a closing ring shows how long since each song was last played"></td>
-<td><img src="docs/assets/dial.png" alt="A dial plotting each weekday's jam count as deviation from the week's mean"></td>
+<td><img src="docs/assets/shelf.png" alt="Ten discs, each inside a pink ring that closes as the gap since the song's last play grows"></td>
+<td><img src="docs/assets/dial.png" alt="A seven-spoke dial plotting each weekday's jams per show against the week's mean, with spoke thickness for sample size"></td>
 </tr>
 <tr>
 <td width="50%">
 
-**Deepest venues** — jam share is a level, so it gets a needle, a scale, and a red zone. The
-play counts stay in text underneath, so three hot shows can't fake a deep room.
+**Deepest venues**: jam share is a level, so each room gets a track with a notch at 30%, and
+the track turns yellow past it. The play counts stay in text underneath, so three hot shows
+can't fake a deep room.
 
 </td>
 <td width="50%">
 
-**The setlist as tape** — each song is as wide as it is long, and a segued run is unbroken
-tape. The shape of a night is visible without reading twenty-four track times.
+**The set as a strip**: each song is as wide as it is long, segued songs fuse into one
+piece, and jams are yellow. The shape of a night is visible without reading twenty-four track
+times.
 
 </td>
 </tr>
 <tr>
-<td><img src="docs/assets/venues.png" alt="A rack of VU meters, one per venue, with one needle in the red"></td>
-<td><img src="docs/assets/setlist-tape.png" alt="A set drawn as a strip of tape, with jams burning and segued songs joined"></td>
+<td><img src="docs/assets/venue-levels.png" alt="Ten venue tracks, two of them past the 30% notch and lit yellow"></td>
+<td><img src="docs/assets/setlist-strip.png" alt="A set drawn as a strip of rounded pieces sized by duration, segued songs fused and jams in yellow, above the song list"></td>
 </tr>
 </table>
 
-*Screenshots above are from 2026-07-13, two redesigns ago (before Pen & Instrument, and before
-3.0 took Yeti's look in November 2026). 2.0 still draws these objects. 3.0 keeps every reading
-and draws it in Yeti's forms instead of a tape deck's: the shelf's spools are card-stock discs
-inside the pill's foil ring (a halo past a year), the VU meters are level tracks that turn yellow
-past the zone, the weekday dial loses its bezel and keeps round-capped spokes, the segue splices
-are round bars, the set is a strip of rounded pieces with segued songs fused, the years chart
-drops its hatching for an empty box, and the coach's liner notes are printed on a card. 3.0's
-tours page drops the calendar chart altogether: runs are shelved by when (on the road, coming up,
-the crate), and each tile's face is its year as a ring, January at the top, its legs lit, so a run's
-length and season still read on one scale. Current look: [gooseindex.com/stats](https://www.gooseindex.com/stats).*
+*3.0, captured from [gooseindex.com](https://www.gooseindex.com) on 2026-12-18. The live pages
+recompute nightly, so the readings above will have moved; see
+[/stats/oracle](https://www.gooseindex.com/stats/oracle) for today's. 2.0 draws the same
+readings as the tape deck they were first drawn for: cassette spools, a rotary dial with a
+bezel, VU meters, a tape strip with a minute ruler.*
 
-**The catalog profile** — the stats hub opens with every played song ranked by plays, as one
-stepped shape: a steep head of staples, a long flat tail. The cuts are bracketed onto it
-(Most Played is the head, the rarity ceiling marks the tail), and the one yellow reading is
-the rank where the running total of plays crosses half — how few songs carry half the nights.
-Each cut beneath it then shows its first lines in the number's own form: a count as a length,
-a gap as a closing ring, debuts as columns by year. (3.0 says the profile's reading outright
-instead: two aligned capsules, the catalog's songs and its plays, split into the staples that carry
-half, the rest of the rotation, and the rarities' tail.)
+**The catalog**: the stats hub opens with how much of the catalog carries the nights, as two
+aligned capsules (the songs, and the plays) split into the staples that carry half the plays,
+the rest of the rotation, and the rarities' tail. (2.0 draws it as one stepped profile of every
+song ranked by plays, with the half-way rank in yellow.) Each cut beneath it then shows its
+first lines in the number's own form: a count as a length, a gap as a closing ring, debuts as
+columns by year.
 
 Three rules hold across all of them. **A change that breaks one is a bug, even if it renders.**
 
 1. **Each question gets the form its number is.** Duration → length. Cycle → dial. Sequence →
-   setlist notation. Level → meter (3.0: a level track). Gap → a closing ring.
+   setlist notation. Level → a track with a threshold. Gap → a closing ring.
 2. **Color means exactly one thing per section.** On The Shelf it means *how long since the
-   last play* — which is why the tape (3.0: the disc) never takes color and only the ring is lit. Ink follows
+   last play*, which is why the disc never takes color and only the ring is lit. Ink follows
    significance: the song that most deserves your attention carries the most of it.
-3. **A claim never travels without its evidence.** Skewed data is log-scaled (gaps span
-   88–1367 days). Where the data is too thin to be honest about, the chart draws nothing
-   rather than something misleading.
+3. **A claim never travels without its evidence.** Skewed data is log-scaled (on 2026-12-18 the
+   shelf's gaps ran from 118 to 1,526 days). Where the data is too thin to be honest about, the
+   chart draws nothing rather than something misleading.
 
 Six roles carry that color, and each keeps to one job everywhere on the site. The values are
 3.0's (Yeti, dark only); 2.0 maps the same roles onto its own period palette.
@@ -104,24 +99,34 @@ Six roles carry that color, and each keeps to one job everywhere on the site. Th
 | Role | 3.0 | Carries |
 |---|---|---|
 | `--steel` | slush `#9FABCE` | Field and structure. |
-| `--hand` | sale yellow `#F2E27A` | The reading, now — marks only (a dot, a stroke), never running text. |
-| `--ember` | sale yellow `#F2E27A` | Heat — jams, the meters' red zone, the hottest night; the yellow allowed as text (`--hand` never is). |
-| `--foil` | foil pink `#FF8FC4` | Elapsed time — gap rings and overdue counts. Never a fill. (2.0 draws it as its ember.) |
+| `--hand` | sale yellow `#F2E27A` | The reading, now: marks only (a dot, a stroke), never running text. |
+| `--ember` | sale yellow `#F2E27A` | Heat: jams, the level tracks past their notch, the hottest night; the yellow allowed as text (`--hand` never is). |
+| `--foil` | foil pink `#FF8FC4` | Elapsed time: gap rings and overdue counts. Never a fill. (2.0 draws it as its ember.) |
 | `--spruce` | snow `#E9EEF7` | Links (told apart by their underline), and the footnote marks that pair with them. |
-| `--pencil` | slush `#9FABCE` | The human margin — captions, footnotes, the caveat channel. |
+| `--pencil` | slush `#9FABCE` | The human margin: captions, footnotes, the caveat channel. |
 
-`--hand` on running text is the bug this split exists to catch; the suite greps for it.
+`--hand` on running text is the bug this split exists to catch. The contrast test
+(`app/globals-contrast.test.ts`) holds `--hand` only to a mark's 3:1, and the tests for the
+components that draw it (`forms`, `instrument`, `catalog-profile`) check that it never
+arrives as `text-hand`.
+
+The design record for 3.0, round by round, is
+[`docs/design/2026-11-18-yeti-design.md`](docs/design/2026-11-18-yeti-design.md).
 
 ---
 
 ## What it does
 
+<img src="docs/assets/home.png" width="640" alt="The home page between tours: a poster for the next show, the last run's setlists, debuts and long-gap returns, and the songs gone longer than ever">
+
 | | |
 |---|---|
-| **Shows** | Every show, with full setlists — segues, jams, track times, footnotes — plus the set drawn as a length above them. |
+| **Home** | What's going on with Goose right now: tonight's show, the tour in progress, or the gap between tours; where the band left off (its debuts and long-gap returns); the songs that have been gone longer than ever; what the year debuted. Every number is computed at render. |
+| **Shows** | Every show, with full setlists (segues, jams, track times, footnotes) plus the set drawn as a length above them. In 3.0 a released night wears its Bandcamp cover (else a date tile), and a show with no setlist yet is printed as a gig poster. |
 | **Songs** | Per-song history: every performance, gaps, debuts, bust-outs, covers. |
 | **Stats** | Six cuts — Most Played, Rarities, Most Overdue, Debuts, Set Stats, and [Oracle](https://www.gooseindex.com/stats/oracle). |
 | **Browse** | By venue, tour, year, and On This Day. Full-text search. |
+| **Listen** | Each show links to its nugs.net recording (listen, and watch where there's video) and its Bandcamp release, and can hand off to the [Yeti](https://github.com/tsvb/yeti) player. How the links resolve: [/listen-links](https://www.gooseindex.com/listen-links). |
 | **Live** | While a show is on stage, the setlist re-pulls from elgoose and the page refreshes itself. |
 | **Blog** | Notes from the desk. Markdown files in the repo, a bespoke engine ([`lib/blog/`](lib/blog)), full-post [RSS](https://www.gooseindex.com/blog/feed.xml). Authoring guide: [`docs/BLOG.md`](docs/BLOG.md). |
 
@@ -146,13 +151,16 @@ webfont, in any edition.
 ## Architecture
 
 ```
-elgoose.net ──(nightly Action: npm run sync)──▶ Supabase Postgres ◀──(reads)── Vercel (Next.js) ──▶ visitors
+elgoose.net ──(nightly Action: npm run sync)────┐
+nugs.net ────(nightly Action: import-nugs)──────┼──▶ Supabase Postgres ◀──(reads)── Vercel (Next.js) ──▶ visitors
+Bandcamp ────(monthly Action: bandcamp.yml)─────┘
 ```
 
-The web app only ever **reads**. Catalog queries are cached for an hour, so most
-page loads never touch the database; a live show busts just that night's cache. Every write
-happens out of band in the sync job, so page loads never depend on the elgoose API being
-up.
+The web app only ever **reads**. Pages are cached HTML (ISR): `proxy.ts` puts the edition
+in the path, so no page reads a cookie, and catalog queries sit in a one-hour data cache under
+that. Most page loads never touch the database; a live show busts just that night's cache.
+Every write happens out of band in the Actions, so page loads never depend on elgoose, nugs or
+Bandcamp being up.
 
 - **Next.js (App Router) + TypeScript** — server-rendered. No client-side charting library; every
   chart is SVG against role tokens, so it reskins with the edition.
@@ -165,7 +173,7 @@ up.
 
 <br>
 
-Needs Node 24 and Docker (or a native Postgres 16).
+Needs Node 24 and Docker (or a native Postgres 16; [`docs/SETUP.md`](docs/SETUP.md) covers each machine).
 
 ```bash
 npm install
@@ -178,8 +186,8 @@ npm run dev          # http://localhost:3000
 
 Checks: `npm test` (offline) and `npm run typecheck`.
 
-The band's liner notes ("From the coach's desk") come from Bandcamp via a separate pipeline —
-the site works without them. Full detail in [`docs/SETUP.md`](docs/SETUP.md).
+The band's liner notes ("From the coach's desk") and release covers come from Bandcamp via a
+separate pipeline; the site works without them. Full detail in [`docs/SETUP.md`](docs/SETUP.md).
 
 </details>
 
@@ -213,7 +221,8 @@ Two things worth knowing up front:
 | **3** | Jam & set-flow analytics — segue lines, jam density by night and venue, the shelf | Oracle ships the first cut; era-aware analysis still open |
 | 4 | Fan tracking — shows I've seen, personal stats, song life-list | planned |
 
-Design specs per phase: [`docs/superpowers/specs/`](docs/superpowers/specs/).
+The current design record (3.0, Yeti) is in [`docs/design/`](docs/design/). Earlier specs, plans,
+reviews and handoffs are kept unedited in [`docs/archive/`](docs/archive/).
 
 </details>
 
@@ -225,9 +234,11 @@ Design specs per phase: [`docs/superpowers/specs/`](docs/superpowers/specs/).
 
 Live-performance data comes from the community database at [elgoose.net](https://elgoose.net)
 (the keyless [v2 API](https://elgoose.net/api/docs.php)), is cached locally, and is credited on
-every page. Show notes under "From the coach's desk" are the band's own liner notes, scraped from
-their official [Bandcamp](https://goosetheband.bandcamp.com) releases — see
-[`scripts/README-bandcamp.md`](scripts/README-bandcamp.md).
+every page. Show notes under "From the coach's desk" are the band's own liner notes, and the
+cover art on 3.0's show squares is the band's release art; both come from their official
+[Bandcamp](https://goosetheband.bandcamp.com) releases (see
+[`scripts/README-bandcamp.md`](scripts/README-bandcamp.md)). Listen and watch links resolve
+against nugs.net's catalog, imported nightly.
 
 Inspired in spirit by [dmbalmanac.com](https://dmbalmanac.com). Full data landscape:
 [`docs/research/2026-06-26-data-landscape.md`](docs/research/2026-06-26-data-landscape.md).
@@ -237,7 +248,7 @@ Inspired in spirit by [dmbalmanac.com](https://dmbalmanac.com). Full data landsc
 The **code** is [MIT](LICENSE).
 
 The **data** is not mine to license. Setlists, shows, venues and songs belong to the elgoose
-community; the coach's notes belong to the band. MIT covers what's in this repository and
+community; the coach's notes and the cover art belong to the band. MIT covers what's in this repository and
 nothing more — see [`NOTICE`](NOTICE).
 
 Made by [Tim VanBenschoten](https://timvanbenschoten.com).

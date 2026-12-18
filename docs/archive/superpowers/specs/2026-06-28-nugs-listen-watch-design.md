@@ -1,6 +1,6 @@
 # "Listen / Watch on nugs" — design
 
-_Date: 2026-06-28 · Status: design (awaiting review) · Implements the Almanac side of the [AppleNugs deep-link contract](../../integrations/applenugs-deeplink.md)._
+_Date: 2026-06-28 · Status: design (awaiting review) · Implements the Almanac side of the [AppleNugs deep-link contract](../../../integrations/applenugs-deeplink.md)._
 
 ## Goal
 

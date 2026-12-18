@@ -20,7 +20,7 @@ export type Dated<K> = { key: K; lastmod: string | undefined };
  *   records (announcements, edits). Max over text is safe — elgoose writes
  *   "YYYY-MM-DD HH:MM:SS", which sorts as it reads.
  *
- * Cast to text so every driver (postgres-js, Neon, PGlite) hands back the
+ * Cast to text so every driver (postgres-js in production, PGlite in tests) hands back the
  * same "YYYY-MM-DD" string rather than some of them a Date.
  */
 function stampColumns() {

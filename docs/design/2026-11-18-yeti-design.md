@@ -1,8 +1,11 @@
 # Yeti — the 3.0 edition in the player's look
 
 - **Date:** 2026-11-18
-- **Status:** approved by Tim 2026-11-19 (with the font call below); implemented on `redesign/yeti`.
-  Where the build diverged from the first draft, this file was updated to match what shipped.
+- **Status:** approved by Tim 2026-11-19 (with the font call below). Round 1 was implemented on
+  `redesign/yeti`; Rounds 2–8, the Bandcamp covers (2026-11-21) and the show posters
+  (2026-12-17) landed later on their own branches, and all of it is on `main`. Where the build
+  diverged from a round's first draft, this file was updated to match what shipped. Round 1's
+  sections describe Round 1; where a later round replaced one, an "As built" note says so.
 - **Branch:** `redesign/yeti` (from `origin/main` at `95210b9`)
 - **Mockups:** `.superpowers/brainstorm/yeti/` (gitignored). `index.html` is the review page;
   `home.html`, `show.html`, `song.html` and `stats.html` (`#a` / `#b`, `#nunito`) re-skin the
@@ -64,8 +67,8 @@ segment thumb `#2A355A` · bubble plastic: glass `#E1E9FA`, shade `#040710`, gla
 
 ### The role table
 
-The role names stay (the suite greps `--hand` on running text, and every component already
-speaks them). Several roles now share a value, which slate already did (`--hand` = `--ember`).
+The role names stay (tests check that `--hand` never lands on running text, and every component
+already speaks them). Several roles now share a value, which slate already did (`--hand` = `--ember`).
 A role is a job, not a hue.
 
 | Role | Value | Carries | On night |
@@ -86,7 +89,8 @@ A role is a job, not a hue.
 
 **Where `--ember` went:** it used to bundle heat with overdue. Overdue is time, so in 3.0 it
 moves to foil; heat stays `--ember`. The surfaces that used ember for elapsed time are the Shelf's
-ring, days and halo (`the-shelf.tsx`), Most Overdue's rings and counts (`stats/page.tsx`), the
+ring, days and halo (`the-shelf.tsx`), Most Overdue's rings and counts (`stats/page.tsx`; **As built (2026-12-18):**
+`OverdueRing` in `stats/_hub.tsx` and `MiniRing` in `stats/_cuts.tsx`), the
 song page's gap sparkline marks (`song/charts.tsx`) and `.overdue` in the song tables. They read
 `--foil` instead. Every heat use (tape, flame, dial, meters, career peak, busiest tour) stays.
 
@@ -102,6 +106,8 @@ snow text; the per-track ▷ is a slush glyph that turns snow on hover. Bandcamp
 
 ### Scoping (2.0 and 1.0 must not move)
 
+- **As built (2026-12-18):** Rounds 2–8 gave 3.0 its own branch on most pages (Home, the show header, the song
+  page, the stats hub and cuts, tours, Oracle's charts), so the paragraph below describes Round 1.
 - **The charts are shared.** Only 1.0 branches to tables; 2.0 renders the same chart components
   and copy as 3.0 and re-skins them through the same role tokens. So **every change to a shared
   component is either scoped to fancy or goes through a token whose 2.0/1.0 value is pinned to
@@ -135,8 +141,8 @@ snow text; the per-track ▷ is a slush glyph that turns snow on hover. Bandcamp
 Every text token clears AA on night, shelf and card stock (computed with the gate's own WCAG
 function): snow 15.7/13.8/13.1, slush 8.0/7.0/6.7, idle 5.8/5.1/4.8, foil 8.7/7.6/7.2, sale
 13.9/12.2/11.6; night ink on sale stock 13.9. `--hand` keeps its 3:1 floor as a mark; it happens
-to clear text contrast now, but the mark-only rule stays (it's about the role, and the suite
-greps it).
+to clear text contrast now, but the mark-only rule stays (it's about the role; the tests for
+`forms`, `instrument` and `catalog-profile` check it never arrives as `text-hand`).
 
 ## Type
 
@@ -174,7 +180,7 @@ Pen & Instrument's forms survive; their finish changes.
 | A list of shows | A **ledger**: frost rule above each entry and below the last. No wrapper. |
 | Browse targets | A **contents** list: name (snow 800) · live count (slush). |
 | Prev/next | The **folio line**, slush 700, unchanged in content. |
-| A stat | A **figure** in Yeti's totals style: heavy snow numeral, slush label beside or under it. No boxes (the song page's eight boxed facts become figures on frost rules). |
+| A stat | A **figure** in Yeti's totals style: heavy snow numeral, slush label beside or under it. No boxes (the song page's eight boxed facts become figures on frost rules; **As built (2026-12-18):** Round 5 replaced that page). |
 | A chart | An **instrument**, re-tinted: slush subject, sale-yellow reading, foil where time elapses, idle ticks, frost tracks. Captions are slush, upright. |
 | Section heads | Heavy rounded, lowercase, over one straight frost rule (the pen's rule, straightened). |
 | Setlist | Rows on frost rules: idle position number, title snow 600, duration slush; the segue rail stays (slush); › stays notation. Tape: rounded 6px strip on shelf, slush songs, sale-yellow jams. |
@@ -256,16 +262,18 @@ Pen & Instrument's forms survive; their finish changes.
   and rows; footnotes; the legend in lowercase (no caps); folio footer. Live: the newest song gets
   the row sticker.
 - **/songs:** the sortable table on frost rules, lowercase headers, `.overdue` in foil.
-- **/songs/[slug]:** title heavy (its "original"/"cover" label stays small slush type: the song
+- **/songs/[slug]:** **As built (2026-12-18):** superseded by [Round 5](#round-5-a-song-as-yeti-would-read-a-track). Round 1: title heavy (its "original"/"cover" label stays small slush type: the song
   header is shared with 2.0); the figures row; the
   charts re-tinted (plays per year slush; gaps & returns slush with the longest gap in sale);
   the performance table with jam marks in ember.
-- **/stats:** catalog profile (slush shape, sale half-line, idle scale); the cut previews
+- **/stats:** **As built (2026-12-18):** superseded by [Round 6](#round-6-the-stats-hub-as-yetis-home-for-the-catalog); 3.0 shows the catalog answer, not the profile. Round 1: catalog profile (slush shape, sale half-line, idle scale); the cut previews
   (Most Overdue's rings and counts in foil); section heads heavy.
 - **/stats/oracle:** redrawn in round 2 (see [Round 2](#round-2-the-charts-out-of-the-tape-deck)):
   round spokes, segue bars, the Shelf's ring and disc, level tracks, the coach's card.
 - **/venues, /tours, /years, /on-this-day, /search:** ledgers and contents; the venue map and
   tour timeline re-tinted (tour-name label colors re-derived and kept AA, see Verification).
+  **As built (2026-12-18):** [Round 3](#round-3-tours-as-yeti-would-shelve-them) dropped the timeline from 3.0's
+  /tours; only 2.0 draws it.
 - **/listen-links:** restyled prose; the grammar table on frost rules; the app-name lines below.
 - **/blog:** contents list; prose in the rounded face, links snow-underlined, code on shelf.
 - **404 / loading / error:** nil sentences and pulse lines.
@@ -277,6 +285,7 @@ draws; 2.0 keeps today's words (see Scoping):
 - The Shelf: "Past a year the ring runs into the red" → in 3.0, the ring is foil throughout and
   gains its halo past a year (exact words in the plan, Tim to read).
 - Song page (`songs/[slug]/page.tsx`): "The ember bar(s) mark…" → in 3.0, the pink bar(s).
+  **As built (2026-12-18):** Round 5's 3.0 song page returns before that caption is drawn, so only 2.0 shows it.
 - The tape: "jams burn" stays true (the jam color is heat); its span keeps `--ember`.
 - The edition blurb "Charts, hand-drawn, light and dark" (`lib/experience.ts`) stops being true
   twice. Proposed: "Charts, dark, rounded type". It must also say only what 3.0 alone has.
@@ -297,7 +306,7 @@ Keep emitting `applenugs://`. Never mention `yeti://` until a Yeti release ships
 
 Also: `docs/integrations/applenugs-deeplink.md` prose (its file name and the scheme stay),
 the `listen-links.test.tsx` assertions, and the comment in `lib/nugs-catalog/match.ts`. Dated
-plans and specs under `docs/superpowers/` stay as written (history).
+plans and specs under `docs/archive/superpowers/` stay as written (history).
 
 ## Editions
 
@@ -320,7 +329,10 @@ plans and specs under `docs/superpowers/` stay as written (history).
   `ui-rounded`, and the card makes no network request).
 - `app/favicon.ico`: regenerated from the new `icon.svg`.
 - `theme-color`: `#0F1424` on 3.0 only, via `generateViewport` reading the edition cookie. 2.0
-  and 1.0 set none, as today.
+  and 1.0 set none, as today. **As built (2026-12-18):** pages no longer read the cookie. Since 2026-11-20
+  `proxy.ts` reads it and rewrites each request to `/edition/<experience>/…`, so pages cache as
+  ISR, and `generateViewport` lives in `app/edition/[experience]/layout.tsx`, reading the
+  route param.
 
 ## Code plan (shape, not sequence)
 
@@ -332,7 +344,7 @@ settings) → page forms → charts' colors → icons/OG → app name → docs.
   (`.y-card`, `.y-bubble`, `.y-stock`, `.y-label`, `.y-tag`, `.y-rs`); `.song-bust`/`.song-cover`
   as plain tags; the setlist row rules; the 2.0 and 1.0 blocks untouched.
 - `app/layout.tsx`: the `localFont` faces go (no webfont); `themeScript` goes;
-  `generateViewport`. `app/fonts/` is deleted.
+  `generateViewport` (**As built (2026-12-18):** in `app/edition/[experience]/layout.tsx`, see Site chrome). `app/fonts/` is deleted.
 - **The pen stays in the code, because 2.0 draws it.** Most page components (`forms.tsx`'s
   ledgers and section rules, the home page, stats, songs, venues, the charts) are shared by 3.0
   and 2.0; only the header, footer, show header, setlist and settings branch per edition. So
@@ -342,7 +354,9 @@ settings) → page forms → charts' colors → icons/OG → app name → docs.
   `PenRule` draws a straight frost hairline and `PenNote` sets upright slush; `PenCircle` and
   `PenArrow` are hidden. 2.0 keeps its wobble, untouched.
 - New `app/_components/yeti.tsx`: `Pack` (card + bubble, empty unless given art), `DateTile`,
-  `LabelSticker`, `PlainTag`, `RowSticker`; all server components. The segmented edition picker
+  `LabelSticker`, `PlainTag`, `RowSticker`; all server components. **As built (2026-12-18):** `Pack`'s `art` is
+  required and the pack is never empty; the file also holds `CoverTile`, `ShowSquare`,
+  `ShowPoster` and `posterRegion` (see "Covers and posters" below). The segmented edition picker
   is drawn inline in `settings-panel.tsx`'s 3.0 branch (the popover is already a client
   component). `tonight-pack.tsx` composes the pack for Home.
 - The header's glass is a `::before` layer (`.yeti-bar`), not a `backdrop-filter` on the
@@ -357,7 +371,9 @@ settings) → page forms → charts' colors → icons/OG → app name → docs.
 - `lib/theme.ts` (+ test) deleted; `lib/experience.ts` loses `allowsTheme`; `settings-panel.tsx`
   and `settings-menu.tsx` lose the appearance row.
 - Untouched: `lib/queries/`, `lib/sync/`, `db/`, `drizzle/`, JSON-LD, sitemaps, RSS, the blog
-  engine, the 1.0 `Doc` components, every 2.0 rule.
+  engine, the 1.0 `Doc` components, every 2.0 rule. **As built (2026-12-18):** true of Round 1. Later work added
+  migration 0005 (`shows.bandcamp_art_id`), `lib/queries/home.ts` (Round 8) and moved every
+  route under `app/edition/[experience]/`.
 
 ## Tests
 
@@ -381,7 +397,7 @@ reason in the PR):
   `prefers-color-scheme` block survives, so a stale `data-theme` or `ga-theme` changes nothing.
 - `lib/experience.test.ts`: `allowsTheme` cases go; the blurb case pins the new wording.
 - `listen-links.test.tsx`: the new name lines and `tsvb/yeti` links; `applenugs://` still emitted.
-- The `--hand`-on-text greps stay as they are.
+- The `--hand`-on-text checks in `forms`, `instrument` and `catalog-profile` stay as they are.
 
 ## Verification
 
@@ -397,7 +413,8 @@ reason in the PR):
 - `git grep -i "fog\|slate"` leaves only intentional hits (2.0's comments, dated docs).
 - Copy audit on every touched page against the six rules: no caption names a color the chart
   no longer draws.
-- No change under `drizzle/` or `db/` (preview deploys run `db:migrate`).
+- No change under `drizzle/` or `db/` (Round 1's rule; see Code plan for what came later). Preview
+  deploys skip `db:migrate` (`scripts/migrate-gate.ts`) but read the production database.
 - PR opened with the preview URL; Tim judges on the preview on his own devices. Merging is his.
 
 ## Docs (same PR)
@@ -607,8 +624,29 @@ lists), and so is the contents list; the nav carries those.
 - 2.0 sets the same answer in ledgers and pen rules; 1.0 as a document, with tables where the
   others draw.
 
+## Covers and posters (2026-11-21, 2026-12-17)
+
+Built after Round 7, alongside Round 8.
+
+- **Covers.** A night the band has released on Bandcamp shows that release's cover where 3.0
+  printed a date tile: the show page header (linked to the release), and the small squares on
+  Home's rows (on this day; since Round 8, the nights under "where it left off" too). `ShowSquare` picks `CoverTile` when the show has a
+  `bandcamp_art_id`, else `DateTile`. The art is a plain `<img>` at Bandcamp's own cut sizes
+  (`bandcampArtUrl` in `lib/bandcamp.ts`, digits only), so it spends no image-optimizer quota.
+  Data: `shows.bandcamp_art_id` (migration 0005), written by `import-bandcamp`. Releases
+  imported before it needed one "full" run of the Bandcamp workflow.
+- **Posters.** The pack is never empty. A show with no setlist (every upcoming show, and past
+  nights nothing was logged for) and tonight's pack on Home print `ShowPoster`, a gig bill:
+  "Goose", the city sized to its longest word, the region (`posterRegion`: the state, or the
+  country outside the USA), a rule, the date and year. Sale means "now", so the rule and date
+  are sale only while the show is live; any other night prints them in slush and snow. The show
+  header's 168px pack prints a small bill (city and date) through a container query.
+- **Tense.** `showTense()` (`lib/live.ts`) places a date on the ET clock as upcoming, tonight
+  or past. Only tonight keeps "check back soon"; an upcoming show reads "Not played yet" and a
+  past night "No setlist in the ledger" (3.0) or "No setlist on file" (2.0, 1.0).
+
 ## Out of scope
 
-Data, queries, routes, the sync, analytics; 2.0 and 1.0 styling; blog content;
+Data, queries, routes, the sync, analytics (as of Round 1; see Code plan); 2.0 and 1.0 styling; blog content;
 the Yeti app repo; 1.0's existing `/listen-links` overflow at 390px (579px wide on `main` today,
 a separate fix).
