@@ -6,9 +6,12 @@ import { EXPERIENCES } from "@/lib/experience";
 import { notFound } from "next/navigation";
 import { SITE_URL } from "@/lib/site";
 
+// The default tab title and share title. " · " matches the page-title template.
+const SITE_TITLE = "Goose Index · every show, every night";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Goose Index — every show, every night", template: "%s · Goose Index" },
+  title: { default: SITE_TITLE, template: "%s · Goose Index" },
   description:
     "A complete index of every Goose show: full setlists with segues and jams, venues, tours, and the story of each night. Data from elgoose.net.",
   // og:image comes from app/opengraph-image.tsx (file convention) — don't
@@ -17,7 +20,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Goose Index",
     url: SITE_URL,
-    title: "Goose Index — every show, every night",
+    title: SITE_TITLE,
     description:
       "A complete index of every Goose show: full setlists with segues and jams, venues, tours, and the story of each night. Data from elgoose.net.",
   },

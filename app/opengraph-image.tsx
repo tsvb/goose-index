@@ -5,7 +5,7 @@ import { YetiMarkSvg } from "@/app/_components/yeti-mark-svg";
 // with the snow glow from the top edge (3.0 is the default edition, so this is
 // the site's face). Uses next/og's bundled font only — no network fetch at
 // render time (it can't use the system rounded face).
-export const alt = "Goose Index — every show, indexed.";
+export const alt = "Goose Index · every show, indexed.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

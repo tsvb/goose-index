@@ -32,7 +32,7 @@ import { CatalogAnswer, Shelf, OverdueTiles, PlaysLedger, RarityRows, DebutRows,
 
 export const metadata: Metadata = {
   title: "Stats",
-  description: "Goose by the numbers — most played, rarities, gaps, debuts, and set stats.",
+  description: "Goose by the numbers: most played, rarities, gaps, debuts, and set stats.",
   alternates: { canonical: canonicalUrl("/stats") },
 };
 
