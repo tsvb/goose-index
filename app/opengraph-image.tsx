@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
+import { YetiMarkSvg } from "@/app/_components/yeti-mark-svg";
 
-// Default social card: the Feather mark and wordmark in snow on Yeti's night,
+// Default social card: the yeti mark (the site icon) and wordmark in snow on Yeti's night,
 // with the snow glow from the top edge (3.0 is the default edition, so this is
 // the site's face). Uses next/og's bundled font only — no network fetch at
 // render time (it can't use the system rounded face).
@@ -26,23 +27,10 @@ export default function OpengraphImage() {
             'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
         }}
       >
-        <svg
-          width="132"
-          height="132"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#E9EEF7"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
-          <path d="M16 8 2 22" />
-          <path d="M17.5 15H9" />
-        </svg>
+        <YetiMarkSvg size={160} />
         <div
           style={{
-            marginTop: 34,
+            marginTop: 26,
             fontSize: 104,
             letterSpacing: "-0.02em",
             color: "#E9EEF7",
