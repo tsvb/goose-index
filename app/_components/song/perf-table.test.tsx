@@ -8,6 +8,14 @@ const base: SongPerf = {
   setLabel: "Set II", position: 4, trackTime: "14:20", seconds: 860, gap: 52, isJamchart: true, isDustedOff: true,
 };
 describe("PerformanceTable", () => {
+  it("prints a measured jam start by the venue, apart from the curator's star", () => {
+    const start = { uniqueId: "x", durationSec: 860, versionsCompared: 9, jam: { startSec: 100, low: 95, high: 110, confidence: 0.8, returnSec: null, peakSec: 300 } };
+    const html = renderToStaticMarkup(<PerformanceTable perfs={[base]} starts={new Map([["x", start]])} />);
+    expect(html).toContain("jam starts 1:35–1:50");
+    expect(html.indexOf("jam-start")).toBeLessThan(html.indexOf("★ JAM"));
+    expect(renderToStaticMarkup(<PerformanceTable perfs={[base]} />)).not.toContain("jam-start");
+  });
+
   it("shows the Dusted Off marker with the gap number", () => {
     const html = renderToStaticMarkup(<PerformanceTable perfs={[base]} />);
     expect(html).toContain("Dusted Off");

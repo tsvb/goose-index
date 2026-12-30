@@ -35,6 +35,8 @@ pointing either anywhere.
 - `npm run audit-source` — read-only check of the database against elgoose (a show
   refiled onto another tour, a date moved, a show withdrawn)
 - `npm run import-nugs` — load nugs.net's catalog, which backs the listen/watch links
+- `npm run import-jam-maps -- <file.jsonl>` — load measured jam maps
+  ([`docs/ear/CONTRACT.md`](ear/CONTRACT.md)); `--dry-run` checks the file and writes nothing
 - `npm run backfill-slugs` — fill in any missing song slugs
 - `npm run capture-fixtures` — refresh test fixtures from the live API
 

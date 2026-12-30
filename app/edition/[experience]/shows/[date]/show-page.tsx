@@ -4,6 +4,7 @@ import { after } from "next/server";
 import type { Metadata, ResolvingMetadata } from "next";
 import { Container } from "@/app/_components/container";
 import { Setlist } from "@/app/_components/setlist";
+import { ShowJamMaps } from "@/app/_components/jam-map/show-maps";
 import { ArrowLeft } from "@/app/_components/marks";
 import { ShowHeader } from "@/app/_components/show-header";
 import { LiveRefresh } from "@/app/_components/live-refresh";
@@ -13,6 +14,7 @@ import { liveCandidateDate } from "@/lib/live";
 import { maybeLiveSync } from "@/lib/sync/maybe-live";
 import { getShowDetails, getSetlist, getShowNeighbors, getShowEntryNumber, type ShowNeighbor } from "@/lib/queries/shows";
 import { jamChartFrontier, awaitingJamCharts } from "@/lib/queries/jam-charts";
+import { getShowJamMaps } from "@/lib/queries/jam-maps";
 import { getExperience } from "@/lib/experience.server";
 import type { Experience } from "@/lib/experience";
 import { JsonLd } from "@/app/_components/json-ld";
@@ -121,11 +123,12 @@ export async function ShowPage({ params, live = false }: Params) {
   // entry-count center of the folio footer, not the footer itself.
   // frontier rides the same round trip: a single max() over the jam-chart rows,
   // used to tell "no jams" apart from "not filed yet" below the setlist.
-  const [setlist, neighbors, entryNumber, frontier] = await Promise.all([
+  const [setlist, neighbors, entryNumber, frontier, jamMaps] = await Promise.all([
     getSetlist(show.showId),
     getShowNeighbors(date, show.order),
     getShowEntryNumber(date, show.order),
     jamChartFrontier(),
+    getShowJamMaps(show.showId),
   ]);
 
   const jamChartsPending = awaitingJamCharts({
@@ -247,6 +250,8 @@ export async function ShowPage({ params, live = false }: Params) {
             behind the setlists.
           </p>
         ))}
+
+        <ShowJamMaps maps={jamMaps} entries={setlist} experience={experience} />
 
         {experience === "minimal" && (
           <details className="mt-10 border-t border-line pt-4 text-sm">

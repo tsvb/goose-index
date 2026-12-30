@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Goose jam maps</title>
+<meta name="claude:search" content="A working page for mapping long Goose jams. A chart of every version of 15 minutes or longer since 2021, by date and length, with the jam chart's picks in yellow and the rest hollow. Pick a song or a year, tap a dot, and see that version's map once a tape has been measured. Also lists what the project still needs and how it is scored. Dark navy with yellow dots.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#0F1424;--shelf:#18203A;--frost:#2E3A5C;--ink:#E9EEF7;--mute:#9FABCE;--sale:#F2E27A;--foil:#FF8FC4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 ui-rounded,Nunito,system-ui,sans-serif;color-scheme:dark;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*,header>*{max-width:1180px;margin-inline:auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:900;margin-block:0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:900;margin-block:0 14px}
+p{margin-block:0 12px;max-width:68ch}header p{margin-inline:auto;max-width:1180px}
+.mute,small{color:var(--mute)}small{font-size:14.5px}
+.alt{background:var(--shelf)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-block:20px 12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);flex:1 1 150px}
+select,button{font:700 16px ui-rounded,Nunito,system-ui,sans-serif;color:var(--ink);background:var(--shelf);border:1.5px solid #46547F;border-radius:12px;min-height:44px;padding:0 12px;width:100%}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--foil);outline-offset:2px}
+#plot{display:block;width:100%;height:clamp(300px,46vh,460px);touch-action:pan-y;cursor:crosshair}
+#card{background:var(--shelf);border-radius:20px;padding:20px 22px;margin-top:14px;min-height:128px}
+#card h3{margin:0 0 2px;font-size:22px;font-weight:900}#card svg{width:100%;height:150px;display:block;margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:18px}th{text-align:left;font-size:14px;color:var(--mute)}td,th{padding:9px 8px 9px 0;border-bottom:1px solid var(--frost)}
+td button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-decoration-color:#46547F;text-underline-offset:4px;min-height:28px}td button:focus-visible{outline:3px solid var(--foil)}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+ol{padding:0;margin:0 auto;list-style:none;display:grid;gap:0;counter-reset:n}
+ol li{padding:18px 0;border-top:1px solid var(--frost);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:6px 32px}
+ol b{font-size:19px;font-weight:900;line-height:1.3}
+.goal{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px 36px}.goal b{display:block;font-size:34px;font-weight:900;line-height:1.1}.goal span{display:block;margin-top:6px}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:680px){ol li{grid-template-columns:minmax(0,1fr)}.hide{display:none}}
+</style></head><body>
+<header>
+<h1>Where does the jam start?</h1>
+<p id="status">Loading the list of versions.</p>
+<div class="bar">
+<label for="song">Song<select id="song"><option value="">All songs</option></select></label>
+<label for="year">Year<select id="year"><option value="">2021 on</option></select></label>
+<label for="show">Show<select id="show"><option value="un">Not on the jam chart</option><option value="">All 15 minutes or longer</option><option value="map">Mapped only</option></select></label>
+<label for="sort">List order<select id="sort"><option value="sec">Longest first</option><option value="over">Longest for its song</option><option value="date">Newest first</option></select></label>
+</div>
+<svg id="plot" role="img" aria-label="Every version by date and length; the list below holds the same versions"></svg>
+<p style="margin-top:8px"><small>Each dot is one version: date across, minutes up. Yellow is on elgoose.net's jam chart. Hollow is not, which may mean passed over or not reviewed yet.</small></p>
+<div id="card" aria-live="polite"></div>
+<table><thead><tr><th>Song</th><th>Date</th><th class="n">Length</th><th class="n hide">Usual for the song</th></tr></thead><tbody id="list"></tbody></table>
+<p style="margin-top:14px"><button id="more" style="max-width:240px">Show 25 more</button></p>
+</header>
+<section class="alt" id="needs"><h2>What this needs from you</h2>
+<ol>
+<li><b>Let the project reach archive.org</b><span>In the goose-index cloud environment's network settings, allow <code>archive.org</code> and <code>*.us.archive.org</code>. Downloads are handed to numbered machines under the second name. Nothing can be measured before this.</span></li>
+<li><b>Read the tape collection's notice</b><span>The band's archive.org collection states what may be shared. It says nothing we have seen about measuring the recordings, so the wording needs your eyes. The text will appear here once it can be fetched.</span></li>
+<li><b>Mark 100 jam starts by ear</b><span>You, or a listener you name. Keep the marks and the list of which jams you chose out of both repositories and out of chat. Wait for the tape count, so that every jam you draw has a tape. About 20 extra marks that we may see would help tune the ear.</span></li>
+<li><b>Your purchased Bandcamp shows</b><span>As files. Audio cannot go into the repositories; you can run the measuring step on your own computer and hand over only the numbers.</span></li>
+<li><b>Files bought from nugs.net: yes or no</b><span>Read <a href="https://www.nugs.net/terms.html">its terms</a> first. Until you say yes, none are used.</span></li>
+<li><b>Try the button in Yeti</b><span>On your Mac and iPhone, once maps are live. It cannot be tested on a device from here.</span></li>
+</ol></section>
+<section class="alt"><h2>How it will be judged</h2>
+<div class="goal">
+<div><b>80 of 100</b><span class="mute">jam starts within 15 seconds of marks made by a listener. The marks stay with the listener; the builders see one score.</span></div>
+<div><b>Beat length</b><span class="mute">at picking the jams elgoose.net's editors add after the code is frozen.</span></div>
+<div><b>Every permitted tape</b><span class="mute">mapped, including those of the versions the jam chart leaves out.</span></div>
+</div></section>
+<section><h2>Where things stand</h2><p>The code that finds jam starts is written and has only heard made-up songs, which find bugs and prove nothing about Goose. The tape collector has not yet contacted archive.org. No real jam start has been placed, and neither final check has been run.</p></section>
+<section class="alt"><p><small>Setlists, times and the jam chart come from <a href="https://elgoose.net">elgoose.net</a>, a community project; the picks are its editors' own. Non-commercial, not affiliated with Goose. This page holds measurements, never audio.</small></p></section>
+<script>{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const mm=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
+const day=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const el=(n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
+const h=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e};
+let V=[],cur=null,n=25,vis=[];
+const usual={};
+function pick(){const s=$('song').value,y=$('year').value,w=$('show').value;
+ vis=V.filter(v=>(!s||v.song===s)&&(!y||v.date.startsWith(y))&&(w===''||(w==='un'?!v.pick:!!v.map)));
+ const k=$('sort').value;vis.sort((a,b)=>k==='date'?b.date.localeCompare(a.date):k==='over'?b.sec/usual[b.song].m-a.sec/usual[a.song].m:b.sec-a.sec);
+ if(!vis.includes(cur))cur=vis[0]||null;n=25;all()}
+function all(){plot();card();list()}
+function plot(){const g=$('plot'),W=g.clientWidth,H=g.clientHeight,L=34,B=26;g.replaceChildren();if(!V.length||!W)return;
+ const t=d=>+new Date(d+'T12:00'),a=+new Date('2021-01-01T12:00'),b=t(V[V.length-1].date),top=Math.max(...V.map(v=>v.sec))*1.04;
+ const x=d=>L+8+(t(d)-a)/(b-a)*(W-L-20),y=s=>H-B-(s-900)/(top-900)*(H-B-10);
+ for(let m=20;m*60<top;m+=10){g.append(el('line',{x1:L,x2:W,y1:y(m*60),y2:y(m*60),stroke:'#2E3A5C'}),el('text',{x:0,y:y(m*60)+5,fill:'#9FABCE','font-size':14},m))}
+ for(let q=2021;q<=+V[V.length-1].date.slice(0,4);q++)g.append(el('text',{x:x(q+'-01-01'),y:H-5,fill:'#9FABCE','font-size':14},W<520?"’"+String(q).slice(2):q));
+ const on=new Set(vis);
+ for(const v of V)if(!on.has(v))g.append(el('circle',{cx:x(v.date),cy:y(v.sec),r:1.8,fill:'#33406A'}));
+ for(const v of vis){v.px=x(v.date);v.py=y(v.sec);g.append(el('circle',{cx:v.px,cy:v.py,r:W<520?3.4:4.4,fill:v.pick?'#F2E27A':'none',stroke:v.pick?'#F2E27A':'#9FABCE','stroke-width':1.5}))}
+ if(cur){g.append(el('circle',{cx:x(cur.date),cy:y(cur.sec),r:10,fill:'none',stroke:'#E9EEF7','stroke-width':3}))}}
+function card(){const c=$('card');c.replaceChildren();if(!cur){c.append(h('p','Nothing matches. Try another song or year.'));return}
+ const u=usual[cur.song];c.append(h('h3',cur.song),h('p',`${day(cur.date)}, ${mm(cur.sec)}${cur.pick?', on the jam chart':', not on the jam chart'}`,'mute'));
+ if(u.n>=5)c.append(h('p',`The middle length of the ${u.n} long versions of this song since 2021 is ${mm(u.m)}.`));
+ const m=cur.map;if(!m){c.append(h('p','No map yet: no tape of this version has been measured.','mute'));return}
+ const s=el('svg',{role:'img','aria-label':'Energy through the song'}),j=m.jam&&m.jam.confidence>=.5?m.jam:null;c.append(s);
+ const W=s.clientWidth||600,H=150,x=t=>t/m.durationSec*W,y=e=>H-26-e/100*(H-50),pt=m.energy.map((e,i)=>x(i+.5).toFixed(1)+' '+y(e).toFixed(1));
+ s.append(el('path',{d:`M0 ${H-26}L${pt.join('L')}L${W} ${H-26}Z`,fill:'#3B4872'}));
+ if(j){s.append(el('rect',{x:x(j.low),y:22,width:Math.max(2,x(j.high)-x(j.low)),height:H-48,fill:'#E9EEF7',opacity:.25}),el('line',{x1:x(j.startSec),x2:x(j.startSec),y1:20,y2:H-26,stroke:'#E9EEF7','stroke-width':2}),
+  el('text',{x:Math.min(x(j.startSec)+6,W-120),y:16,fill:'#E9EEF7','font-size':15,'font-weight':700},'jam starts '+mm(j.startSec)),el('circle',{cx:x(j.peakSec),cy:y(m.energy[Math.min(m.energy.length-1,Math.floor(j.peakSec))]),r:6,fill:'#E9EEF7'}))}
+ for(const q of m.changes)if(j)s.append(el('line',{x1:x(q.sec),x2:x(q.sec),y1:H-26,y2:H-18,stroke:'#9FABCE','stroke-width':2}));
+ s.append(el('text',{x:0,y:H-3,fill:'#9FABCE','font-size':14},'0:00'),el('text',{x:W,y:H-3,fill:'#9FABCE','font-size':14,'text-anchor':'end'},mm(m.durationSec)));
+ c.append(h('p',j?`Measured against ${m.versionsCompared} other versions. Start likely between ${mm(j.low)} and ${mm(j.high)}; peak near ${mm(j.peakSec)}. Confidence ${Math.round(j.confidence*100)}%.`:`Measured against ${m.versionsCompared} other versions. The start could not be placed with confidence, so it is not shown.`));
+ if(/^https:\/\/archive\.org\//.test(m.url)){const a=h('a','The tape on archive.org');a.href=m.url;c.append(a)}}
+function list(){$('list').replaceChildren(...vis.slice(0,n).map(v=>{const r=h('tr'),a=h('td'),b=h('button',v.song);b.onclick=()=>{cur=v;plot();card();$('card').scrollIntoView({block:'nearest'})};a.append(b);
+ r.append(a,h('td',day(v.date)),h('td',mm(v.sec),'n'),h('td',usual[v.song].n>=5?mm(usual[v.song].m):'too few','n hide'));return r}));$('more').hidden=n>=vis.length}
+$('more').onclick=()=>{n+=25;list()};
+for(const i of['song','year','show','sort'])$(i).onchange=()=>{try{localStorage.setItem('jm-'+i,$(i).value)}catch{}pick()};
+$('plot').onclick=e=>{const r=$('plot').getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;let b=null,d=900;for(const v of vis){const q=(v.px-X)**2+(v.py-Y)**2;if(q<d){d=q;b=v}}if(b){cur=b;plot();card()}};
+fetch('versions.json').then(r=>r.json()).then(d=>{V=d;const by={};for(const v of V)(by[v.song]??=[]).push(v.sec);
+ for(const s in by){const q=by[s].sort((a,b)=>a-b);usual[s]={n:q.length,m:q[q.length>>1]}}
+ for(const s of Object.keys(by).sort()){const o=h('option',`${s} (${by[s].length})`);o.value=s;$('song').append(o)}
+ for(const y of[...new Set(V.map(v=>v.date.slice(0,4)))])$('year').append(h('option',y));
+ const u=V.filter(v=>!v.pick).length,m=V.filter(v=>v.map).length;
+ $('status').textContent=`Goose has played ${V.length.toLocaleString('en-US')} versions of 15 minutes or longer since 2021, and ${u} of them are not on the jam chart. `+(m?`${m} have been measured so far.`:'None has been measured yet: the tapes are on archive.org, which this project cannot reach until access is allowed.');
+ for(const i of['song','year','show','sort'])try{const s=localStorage.getItem('jm-'+i);if(s!=null&&[...$(i).options].some(o=>o.value===s))$(i).value=s}catch{}
+ pick()}).catch(()=>{$('status').textContent='The list of versions did not load. Reload the page to try again.'});
+const ro=new ResizeObserver(()=>{plot();card()});ro.observe($('plot'));
+}</script></body></html>

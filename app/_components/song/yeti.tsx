@@ -3,6 +3,7 @@ import type { SongPerf, SongStat } from "@/lib/queries/songs";
 import { showHref, formatShortDate } from "@/lib/queries/format";
 import { PlainTag } from "@/app/_components/yeti";
 import { Flame } from "@/app/_components/marks";
+import { JamStartMark, type JamStarts } from "@/app/_components/jam-map/song-marks";
 import { chromeLink } from "@/app/_components/page-chrome";
 import { clsx } from "@/app/_components/clsx";
 import { gapFraction, goneForRecord, songRun, type YearShare } from "./run";
@@ -251,7 +252,7 @@ function Venues({ venues }: { venues: SongStat["topVenues"] }) {
 
 // ── Every performance: Yeti's queue rows ──────────────────────────────────────
 
-export function PerfRows({ perfs }: { perfs: SongPerf[] }) {
+export function PerfRows({ perfs, starts }: { perfs: SongPerf[]; starts?: JamStarts }) {
   return (
     <ol>
       {perfs.map((p) => (
@@ -272,6 +273,7 @@ export function PerfRows({ perfs }: { perfs: SongPerf[] }) {
                 {p.setLabel.toLowerCase()}
                 {!p.isDustedOff && p.gap != null && p.gap > 0 ? ` · after ${p.gap}` : ""}
               </span>
+              {starts?.has(p.uniqueId) && <JamStartMark start={starts.get(p.uniqueId)!} />}
             </span>
             <span className="flex items-center gap-2 text-[0.8rem]">
               {p.isJamchart && <Flame className="h-4 w-4 text-ember" />}

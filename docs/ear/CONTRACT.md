@@ -85,7 +85,8 @@ crowd noise and banter, so `recording.songOffsetSec` says where in the file that
 ] }
 ```
 
-Only maps at or above the confidence floor. A date with none answers 200 with `maps: []`;
+Only maps at or above the confidence floor that compared at least 2 other versions, the same
+two tests the pages apply. A date with none answers 200 with `maps: []`;
 a malformed date answers 400. `order` is the show's order on a multi-show date.
 
 ## A tape's clock is not the stream's clock

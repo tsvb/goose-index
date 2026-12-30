@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   entryNumber: null as number | null,
   frontier: null as string | null,
   setlist: [] as Record<string, unknown>[],
+  jamMaps: [] as Record<string, unknown>[],
 }));
 
 vi.mock("next/navigation", () => ({
@@ -33,6 +34,7 @@ vi.mock("@/lib/queries/jam-charts", async (importActual) => ({
   ...(await importActual<typeof import("@/lib/queries/jam-charts")>()),
   jamChartFrontier: async () => h.frontier,
 }));
+vi.mock("@/lib/queries/jam-maps", () => ({ getShowJamMaps: async () => h.jamMaps }));
 // Heavy children exercised by their own colocated tests; stubbed to keep this on the nav blocks.
 vi.mock("@/app/_components/setlist", () => ({ Setlist: () => null }));
 vi.mock("@/app/_components/show-header", () => ({ ShowHeader: () => null }));
@@ -64,6 +66,24 @@ beforeEach(() => {
   h.entryNumber = null;
   h.frontier = null;
   h.setlist = [];
+  h.jamMaps = [];
+});
+
+describe("ShowPage jam maps", () => {
+  const map = {
+    uniqueId: "u1", source: "archive.org", recordingUrl: "https://archive.org/details/x", durationSec: 3, energy: [1, 2, 3],
+    versionsCompared: 9, jam: { startSec: 1, low: 0, high: 2, confidence: 0.8, returnSec: null, peakSec: 2 }, withheldConfidence: null, changes: [],
+  };
+  it("sit under the setlist in every edition, and leave no trace without one", async () => {
+    h.setlist = [{ uniqueId: "u1", song: "Arcadia", setType: "Set", setNumber: "1" }];
+    for (const e of ["fancy", "functional", "minimal"]) {
+      h.experience = e;
+      h.jamMaps = [];
+      expect(await render("2025-06-25")).not.toMatch(/jam-maps|jam starts|jam map/i);
+      h.jamMaps = [map];
+      expect(await render("2025-06-25")).toContain("Jam starts at 0:01");
+    }
+  });
 });
 
 describe("ShowPage prev/next navigation", () => {

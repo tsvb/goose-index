@@ -8,6 +8,8 @@ import { SectionRule } from "@/app/_components/forms";
 import { NilState, chromeLink } from "@/app/_components/page-chrome";
 import { FactRibbon, PlaysPerYearChart, SetPlacementBars, GapSparkline, PerformanceTable, AppearsOn } from "@/app/_components/song";
 import { getSongBySlug, getSongPerformances, getSongAlbums, type SongStat, type SongAlbum } from "@/lib/queries/songs";
+import { getSongJamStarts } from "@/lib/queries/jam-maps";
+import { JamStartKey, rangeText, startsFor } from "@/app/_components/jam-map/song-marks";
 import { getExperience } from "@/lib/experience.server";
 import { careerYears } from "@/lib/queries/dimensions";
 import { SongYeti, PerfRows } from "@/app/_components/song/yeti";
@@ -112,11 +114,14 @@ export default async function SongPage({ params }: Params) {
 
   const albums = await getSongAlbums(song.songId);
 
-  const perfs = await getSongPerformances(song.songId);
+  const [perfs, jamStarts] = await Promise.all([getSongPerformances(song.songId), getSongJamStarts(song.songId)]);
   const totalPages = Math.max(1, Math.ceil(perfs.length / PERFS_PER_PAGE));
   const page = Math.min(requestedPage, totalPages);
   const pagePerfs = perfs.slice((page - 1) * PERFS_PER_PAGE, page * PERFS_PER_PAGE);
   const pageHref = (n: number) => (n === 1 ? `/songs/${slug}` : `/songs/${slug}?page=${n}`);
+
+  // Measured jam starts for the rows in view; undefined when there are none.
+  const starts = startsFor(experience === "minimal" ? perfs : pagePerfs, jamStarts);
 
   if (experience === "minimal") {
     return (
@@ -136,9 +141,10 @@ export default async function SongPage({ params }: Params) {
           <DocSection title={`Every performance · ${perfs.length}`}>
             <table className="doc-table">
               <thead><tr><th>Date</th><th>Venue</th><th>Set</th><th className="num">Gap</th><th className="num">Time</th></tr></thead>
-              <tbody>{perfs.map((p) => <tr key={p.uniqueId}><td><Link href={showHref(p.date, p.order)}>{p.date}</Link></td><td>{p.venue ?? "—"}</td><td>{p.setLabel}</td><td className="num">{p.gap ?? "—"}{p.isDustedOff ? " *" : ""}</td><td className="num">{p.trackTime ?? "—"}</td></tr>)}</tbody>
+              <tbody>{perfs.map((p) => <tr key={p.uniqueId}><td><Link href={showHref(p.date, p.order)}>{p.date}</Link></td><td>{p.venue ?? "—"}{starts?.has(p.uniqueId) && <span className="doc-crumb"><br />jam starts {rangeText(starts.get(p.uniqueId)!)}</span>}</td><td>{p.setLabel}</td><td className="num">{p.gap ?? "—"}{p.isDustedOff ? " *" : ""}</td><td className="num">{p.trackTime ?? "—"}</td></tr>)}</tbody>
             </table>
             <p className="doc-crumb">* a "Dusted Off" return — gap in this song&apos;s longest 5% (≥15 shows), on the first play of the night it came back.</p>
+            {starts && <JamStartKey starts={starts} plain />}
           </DocSection>
         </Doc>
       </Container>
@@ -172,7 +178,8 @@ export default async function SongPage({ params }: Params) {
           appearsOn={<AppearsOn albums={albums} />}
           performances={
             <>
-              <PerfRows perfs={pagePerfs} />
+              <PerfRows perfs={pagePerfs} starts={starts} />
+              {starts && <JamStartKey starts={starts} />}
               {pager}
             </>
           }
@@ -217,7 +224,8 @@ export default async function SongPage({ params }: Params) {
           </div>
           <div>
             <SectionRule title={<>every performance <span className="font-mono text-xs text-faint">· {perfs.length}</span></>} seed="song-every-performance" />
-            <PerformanceTable perfs={pagePerfs} />
+            <PerformanceTable perfs={pagePerfs} starts={starts} />
+            {starts && <JamStartKey starts={starts} />}
             {totalPages > 1 && (
               <div className="mt-4">
                 <FolioNav
