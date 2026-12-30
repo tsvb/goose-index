@@ -1,0 +1,49 @@
+import numpy as np, pytest
+from engine.features import extract, Features, SR, STEP
+from engine.jam import analyze, energy_curve, two_state
+from tests.synth import song, version
+
+
+@pytest.fixture(scope="module")
+def pack():
+    s = song(3)
+    v = [version(s, 100 + i, vamp=i % 2 == 0, returns=i % 4 != 3) for i in range(9)]
+    return [extract(y) for y, _, _ in v], v
+
+
+def test_starts_land_near_truth(pack):
+    F, v = pack
+    err = []
+    for i in range(len(F)):
+        m = analyze(F, i, [j for j in range(len(F)) if j != i])
+        assert m.start is not None
+        err.append(abs(m.start - v[i][1]))
+        assert m.low <= m.start <= m.high
+        assert m.start <= m.peak <= m.duration
+    assert np.mean(np.array(err) <= 15) >= 0.8, err
+
+
+def test_no_jam_is_null():
+    s = song(5)
+    F = [extract(version(s, 10 + i, jam=0 if i == 0 else None)[0]) for i in range(7)]
+    assert analyze(F, 0, list(range(1, 7))).start is None
+
+
+def test_too_few_versions_places_nothing(pack):
+    F, _ = pack
+    m = analyze(F, 0, [1])
+    assert m.start is None and m.confidence == 0 and len(m.energy) == int(np.ceil(m.duration))
+
+
+def test_unrelated_song_is_not_trusted():
+    a = extract(version(song(1), 1)[0])
+    others = [extract(version(song(50 + i), i)[0]) for i in range(5)]
+    m = analyze([a, *others], 0, [1, 2, 3, 4, 5])
+    assert m.start is None or m.confidence < 0.5
+
+
+def test_features_round_trip(tmp_path, pack):
+    F, _ = pack
+    F[0].save(tmp_path / "x.npz")
+    g = Features.load(tmp_path / "x.npz")
+    assert g.treble.shape == F[0].treble.shape and abs(g.duration - F[0].duration) < 1e-2

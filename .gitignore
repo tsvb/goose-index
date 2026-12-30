@@ -44,3 +44,14 @@ data/
 
 .vercel
 .env*
+
+# jam-map working files: audio, features and private marks never enter the repo
+/ear/data/
+/ear/.venv/
+__pycache__/
+*.flac
+*.mp3
+*.wav
+*.shn
+*.m4a
+*.ogg
