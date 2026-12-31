@@ -315,6 +315,29 @@ def stretch(m: JamMap, a: float, b: float) -> float | None:
     return float(np.subtract(*np.percentile(d, [75, 25]))) if len(d) >= 5 else None
 
 
+def carried(m: JamMap, starts: dict[int, float]) -> list[float]:
+    """Other versions' jam starts in this one's clock, where both still play the song."""
+    at = []
+    for p, w in zip(m.paths, m.who):
+        k = np.nonzero(p >= 0)[0]
+        if w in starts and len(k):
+            n = k[np.argmin(abs(p[k] * STEP - starts[w]))]
+            if abs(p[n] * STEP - starts[w]) <= 5:
+                at.append(float(n * STEP))
+    return at
+
+
+def second_opinion(maps: dict[int, JamMap]) -> None:
+    """A start is worth less when versions that line up with this one start elsewhere."""
+    got = {i: m for i, m in maps.items() if m.start is not None and m.paths is not None}
+    starts = {i: m.start for i, m in got.items()}
+    for m in got.values():
+        at = np.array(carried(m, starts))
+        if len(at) >= 5:
+            share = float(np.mean(abs(at - m.start) <= 15))
+            m.confidence = round(m.confidence * float(np.clip((share - 0.5) / 0.3, 0, 1)), 3)
+
+
 def settle(maps: dict[int, JamMap], load) -> float | None:
     """Versions of one song should tell one story about where its jam begins.
 
@@ -327,6 +350,7 @@ def settle(maps: dict[int, JamMap], load) -> float | None:
     early = {i: m for i, m in got.items() if m.walked >= DISPUTE}
     if len(got) < 4 or len(early) < max(2, 0.2 * len(got)):
         return None
+    begun = {i: m.start for i, m in early.items()}
     widths = [x for m in early.values() if (x := stretch(m, m.start, m.chords)) is not None]
     spread = float(np.median(widths)) if len(widths) >= 3 else (FIXED + LOOSE) / 2
     if FIXED < spread < LOOSE:
@@ -340,14 +364,7 @@ def settle(maps: dict[int, JamMap], load) -> float | None:
                 place(m, load(i), m.chords, m.chords, m.chords)
             continue
         # Where the early versions leave the melody, carried over to this one's clock.
-        at = []
-        for p, w in zip(m.paths, m.who):
-            if w in early:
-                k = np.nonzero(p >= 0)[0]
-                if len(k):
-                    n = k[np.argmin(abs(p[k] * STEP - early[w].start))]
-                    if abs(p[n] * STEP - early[w].start) <= 5:
-                        at.append(n * STEP)
+        at = carried(m, begun)
         if len(at) < 3:
             if i not in early:
                 m.confidence = 0.0

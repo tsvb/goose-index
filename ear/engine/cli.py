@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from .features import Features, decode, extract, SR
 from .align import embed
-from .jam import analyze, settle, JamMap, MAX_PARTNERS
+from .jam import analyze, second_opinion, settle, JamMap, MAX_PARTNERS
 
 ENGINE = "ear-0.1.0"
 DATA = Path(os.environ.get("EAR_DATA", Path(__file__).resolve().parent.parent / "data"))
@@ -141,6 +141,7 @@ def do_map(out: Path, only=None, workers=None) -> int:
             if len(maps) < len(vs):
                 continue
             spread = settle(maps, lambda i: load(vs[i]))
+            second_opinion(maps)
             if spread is not None:
                 print(f"song {vs[0]['songId']}: disputed stretch varies by {spread:.0f} s", file=sys.stderr)
             for i, m in sorted(maps.items()):

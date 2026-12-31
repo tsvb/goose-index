@@ -96,3 +96,16 @@ def test_a_solo_inside_the_song_is_not_the_jam():
     assert jam.leave_vamp(line, 0, f(450))[0] >= f(440)                # the melody returns: song
     line[f(360):] = 0.05
     assert abs(jam.leave_vamp(line, 0, f(450))[0] - f(360)) <= f(10)   # returns, then leaves
+
+
+def test_a_start_the_other_versions_dispute_is_not_shown():
+    maps = disputed([0] * 8)
+    for m in maps.values():
+        m.start, m.confidence = 450.0, 0.8
+    maps[0].start = 380.0
+    jam.second_opinion(maps)
+    assert maps[0].confidence == 0 and all(maps[i].confidence == 0.8 for i in range(1, 8))
+    for i, m in maps.items():
+        m.start, m.confidence = (380.0 if i % 2 else 450.0), 0.8
+    jam.second_opinion(maps)
+    assert all(m.confidence < 0.5 for m in maps.values())
