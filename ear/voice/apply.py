@@ -2,8 +2,8 @@
 
   python -m voice.apply IN.jsonl OUT.jsonl
 
-A contradicted start keeps its place in the file, and its confidence is halved, which puts every
-one under the 0.5 floor. Nothing else about a map changes, and no confidence ever goes up.
+A contradicted start keeps its place in the file, and its confidence is halved, to 0.49 at
+most, which is under the 0.5 floor. Nothing else about a map changes, and no confidence ever goes up.
 voice/verdicts.json holds the verdicts and names the versions tested. Run it after each remap."""
 import csv
 import json
@@ -23,7 +23,7 @@ def apply(m: dict, song: str, verdicts: dict) -> dict:
         raise SystemExit("These maps have already been through the singing check.")
     out = {**m, "engine": m["engine"] + MARK}
     if held(m, song, verdicts):
-        out["jam"] = {**m["jam"], "confidence": round(m["jam"]["confidence"] / 2, 3)}
+        out["jam"] = {**m["jam"], "confidence": min(0.49, round(m["jam"]["confidence"] / 2, 3))}
     return out
 
 

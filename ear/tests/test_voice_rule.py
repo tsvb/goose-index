@@ -37,5 +37,7 @@ def test_apply_only_lowers_what_is_contradicted():
     assert apply(m, "b", v)["jam"] == m["jam"]
     assert apply({**m, "uniqueId": "2"}, "b", v)["jam"]["confidence"] == 0.49
     assert apply({**m, "jam": None}, "a", v)["jam"] is None
+    sure = {**m, "jam": {"confidence": 1.0}}
+    assert apply(sure, "a", v)["jam"]["confidence"] < 0.5
     with pytest.raises(SystemExit):
         apply(apply(m, "a", v), "a", v)
