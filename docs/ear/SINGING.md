@@ -37,3 +37,35 @@ of them with two or three tested. One tested version never flags a song.
 
 Reported beside the result: the same rule on the starts moved 60 and 30 seconds earlier, and on
 later places in the same jams, which gives the rate at which it fires by chance.
+
+## Result (December 31, 2026)
+
+504 recordings of 97 songs, none failed; 503 left enough of the jam to test.
+
+| Starts | Versions contradicted | Songs flagged |
+|---|---|---|
+| As shown | 28 of 503 | 2 of 97 |
+| Moved 60 s earlier | 206 of 503 | 40 of 97 |
+| Moved 30 s earlier | 51 of 504 | 3 of 97 |
+| Moved 200 s later | 7 of 322 | 1 of 73 |
+| Moved 300 s later | 2 of 241 | 0 of 64 |
+
+Flagged: "Turned Clouds" (5 of 6) and "Madhuvan" (3 of 6, the least that flags a song, with the
+singing at different places in the three). "Turned Clouds" was one of the two tuning songs, and its
+late singing was already known when the rule was written. Without the pilot's tapes, 22 of 445
+versions were contradicted.
+
+Applied, the rule withheld the start of 122 performances, 102 of them in those two songs: 1,633
+performances showed a start before and 1,511 after. A start that passed is not confirmed. Moved a
+minute early, a start is caught only about 4 times in 10.
+
+## Running it again
+
+From `ear/`, after a remap (`python -m engine.cli map` writes `data/maps.engine.jsonl`):
+
+    python -m voice.sample    # which recordings to measure
+    python -m voice.run       # measures the ones not measured yet
+    python -m voice.score     # writes voice/verdicts.json
+    python -m voice.apply data/maps.engine.jsonl data/maps.jsonl    # will not overwrite
+
+The verdicts belong to the starts they were made from, so a remap that moves starts needs new ones.

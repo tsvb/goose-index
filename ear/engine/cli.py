@@ -156,7 +156,7 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m engine.cli")
     s = p.add_subparsers(dest="cmd", required=True)
     s.add_parser("extract").add_argument("audio", type=Path)
-    m = s.add_parser("map"); m.add_argument("--songs", nargs="*"); m.add_argument("--out", type=Path, default=DATA / "maps.jsonl"); m.add_argument("--workers", type=int)
+    m = s.add_parser("map"); m.add_argument("--songs", nargs="*"); m.add_argument("--out", type=Path, default=DATA / "maps.engine.jsonl"); m.add_argument("--workers", type=int)
     o = p.parse_args(argv)
     return do_extract(o.audio) if o.cmd == "extract" else do_map(o.out, set(o.songs or []), o.workers)
 
