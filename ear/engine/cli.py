@@ -2,6 +2,8 @@
 python -m engine.cli map [--songs ID ...] [--out FILE]   maps for everything with features"""
 from __future__ import annotations
 import argparse, csv, hashlib, json, os, sys, urllib.parse
+for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_k, "1")  # one process per core already; before numpy loads
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -55,7 +57,8 @@ def versions(data=None) -> list[dict]:
         p = perfs.get(uid)
         if p and len(files) == x["n"] and all(q.exists() for _, q in files):
             out.append({"uniqueId": uid, "songId": p["song_id"], "date": p["show_date"],
-                        "id": ident, "file": files[0][0], "features": [q for _, q in files]})
+                        "id": ident, "file": files[0][0], "features": [q for _, q in files],
+                        "listed": seconds(p.get("track_time"))})
     return sorted(out, key=lambda v: (v["songId"], v["date"], v["uniqueId"], v["id"]))
 
 
@@ -77,9 +80,20 @@ def partners(vs: list[dict], i: int, limit=MAX_PARTNERS) -> list[int]:
     return near + far
 
 
+def seconds(t: str | None) -> int | None:
+    p = (t or "").split(":")
+    return sum(int(x) * 60 ** i for i, x in enumerate(reversed(p))) if all(x.isdigit() for x in p) else None
+
+
+def lead_in(first_shared: float, duration: float, listed: int | None) -> float:
+    """Crowd noise before the song. Versions first agreeing late may only mean a long intro,
+    so never trim more than the file runs past the setlist's own time for the song."""
+    return min(first_shared, max(0.0, duration - listed) if listed else 30.0)
+
+
 def as_json(v: dict, m: JamMap) -> dict:
     """The contract's object: times move from the file's clock to the song's."""
-    o = m.offset
+    o = lead_in(m.offset, m.duration, v.get("listed"))
     r = lambda x: None if x is None else round(float(max(0, x - o)), 1)
     dur = round(float(m.duration - o), 1)
     e = [int(x) for x in m.energy[int(round(o)):]]
@@ -97,21 +111,27 @@ def as_json(v: dict, m: JamMap) -> dict:
             "versionsCompared": m.partners, "score": None}
 
 
-def one_song(vs: list[dict]) -> list[str]:
-    F = [join([Features.load(p) for p in v["features"]]) for v in vs]
-    E, lines = {i: embed(f) for i, f in enumerate(F)}, {}
-    return [json.dumps(as_json(v, analyze(F, i, partners(vs, i), E, lines=lines))) for i, v in enumerate(vs)]
+def some_versions(job) -> list[str]:
+    """Maps for some versions of one song. A much-played song is shared between processes."""
+    vs, mine = job
+    with_whom = {i: partners(vs, i) for i in mine}
+    need = set(mine).union(*with_whom.values())
+    F = {i: join([Features.load(p) for p in vs[i]["features"]]) for i in need}
+    E, lines = {i: embed(f) for i, f in F.items()}, {}
+    return [json.dumps(as_json(vs[i], analyze(F, i, with_whom[i], E, lines=lines))) for i in mine]
 
 
-def do_map(out: Path, only=None) -> int:
+def do_map(out: Path, only=None, workers=None) -> int:
     songs: dict[str, list] = {}
     for v in versions():
         if not only or v["songId"] in only:
             songs.setdefault(v["songId"], []).append(v)
     n = 0
     tmp = out.with_suffix(".tmp")
-    with ProcessPoolExecutor(os.cpu_count()) as ex, open(tmp, "w") as fh:
-        for lines in ex.map(one_song, sorted(songs.values(), key=len, reverse=True)):
+    jobs = [(vs, range(a, min(a + 6, len(vs)))) for vs in sorted(songs.values(), key=len, reverse=True)
+            for a in range(0, len(vs), 6)]
+    with ProcessPoolExecutor(workers or os.cpu_count()) as ex, open(tmp, "w") as fh:
+        for lines in ex.map(some_versions, jobs):
             fh.writelines(x + "\n" for x in lines); n += len(lines)
     tmp.replace(out)
     print(f"{n} maps from {len(songs)} songs -> {out}")
@@ -122,9 +142,9 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m engine.cli")
     s = p.add_subparsers(dest="cmd", required=True)
     s.add_parser("extract").add_argument("audio", type=Path)
-    m = s.add_parser("map"); m.add_argument("--songs", nargs="*"); m.add_argument("--out", type=Path, default=DATA / "maps.jsonl")
+    m = s.add_parser("map"); m.add_argument("--songs", nargs="*"); m.add_argument("--out", type=Path, default=DATA / "maps.jsonl"); m.add_argument("--workers", type=int)
     o = p.parse_args(argv)
-    return do_extract(o.audio) if o.cmd == "extract" else do_map(o.out, set(o.songs or []))
+    return do_extract(o.audio) if o.cmd == "extract" else do_map(o.out, set(o.songs or []), o.workers)
 
 
 if __name__ == "__main__":

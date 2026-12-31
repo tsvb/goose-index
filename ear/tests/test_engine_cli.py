@@ -26,7 +26,7 @@ def test_files_to_maps(tmp_path, monkeypatch):
     (tmp_path / "harvest").mkdir(); (tmp_path / "harvest" / "fetched.json").write_text(json.dumps(got))
     with open(tmp_path / "performances.csv", "w") as f:
         w = csv.DictWriter(f, rows[0]); w.writeheader(); w.writerows(rows)
-    maps = [json.loads(x) for v in [cli.versions()] for x in cli.one_song(v)]
+    maps = [json.loads(x) for v in [cli.versions()] for x in cli.some_versions((v, range(len(v))))]
     assert len(maps) == 6
     for m in maps:
         assert len(m["energy"]) == int(np.ceil(m["durationSec"]))
@@ -42,3 +42,11 @@ def test_same_night_is_never_a_partner():
         p = cli.partners(vs, i)
         assert len({vs[j]["uniqueId"] for j in p}) == len(p) == cli.MAX_PARTNERS
         assert vs[i]["uniqueId"] not in {vs[j]["uniqueId"] for j in p}
+
+
+def test_a_long_intro_is_not_trimmed_as_crowd_noise():
+    assert cli.seconds("1:02:03") == 3723 and cli.seconds("") is None
+    assert cli.lead_in(282, 1124, 1110) == 14      # versions agree late, but the file is only 14 s over
+    assert cli.lead_in(5, 1124, 1110) == 5
+    assert cli.lead_in(5, 1100, 1110) == 0
+    assert cli.lead_in(282, 1124, None) == 30      # no listed time to go by

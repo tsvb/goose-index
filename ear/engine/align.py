@@ -94,7 +94,11 @@ def _chain(s, thr, open_cost, bend):
 
 
 THR, OPEN, BEND = 2.0, 8.0, 0.4
-QUALITY = 2.65  # mean similarity a whole path needs; two unrelated vamps reach about 2.55
+# What a whole path must add up to. On real audience tapes, 27 of 28 pairs of one song's
+# versions scored 84 or more in the home key; 45 pairs of different songs stayed at or under 25 in
+# five keys each (Arcadia and Madhuvan, 2026-12-31). Mean similarity does not separate them: rough
+# tapes of the same song average 2.4, and so do scraps shared by strangers.
+MIN_SCORE = 50.0
 
 
 def match(a: np.ndarray, b: np.ndarray, transpose=(0,), enough=45.0) -> tuple[np.ndarray, float]:
@@ -106,8 +110,7 @@ def match(a: np.ndarray, b: np.ndarray, transpose=(0,), enough=45.0) -> tuple[np
     for k in transpose:
         s = similarity(a, shift(b, k) if k else b)
         path, score = _chain(s, THR, OPEN, BEND)
-        i = np.nonzero(path >= 0)[0]
-        if len(i) == 0 or s[i, path[i]].mean() < QUALITY:
+        if score < MIN_SCORE:
             continue
         if score > best[1]:
             best = (path, float(score))

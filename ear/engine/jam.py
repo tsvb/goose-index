@@ -253,12 +253,11 @@ def analyze(feats: list[Features], target: int, partners: list[int], embeds=None
     contrast = np.clip((before - after) / max(level, 1e-6), 0, 1)
     if by_line is not None:  # one witness instead of two: judged on the melody, and marked down
         a, b = seg
-        contrast = 0.6 * np.clip((line[first:a].mean() - line[a:b].mean()) / ref, 0, 1)
+        contrast = 0.6 * np.clip((line[first:a].mean() - line[a:b].mean()) / ref, 0, 1) if a > first else 0.0
     near = np.mean(np.abs(np.nan_to_num(boots, nan=1e9) - start) <= 15)
     crowd = 1 - np.exp(-len(partners) / 4)
     # The pack has to recognize the song from its opening on, not only somewhere inside it.
-    opening = np.clip(np.mean(w[int(base.offset / STEP):i] >= 0.5 * level) if i else 0, 0, 1)
-    opening *= np.clip(2 - base.offset / 60, 0, 1)
+    opening = np.clip(np.mean(w[first:i] >= 0.5 * level) if i > first else 0, 0, 1)
     base.confidence = float(np.round(near * contrast ** 0.5 * crowd * opening * np.clip(level / 0.6, 0, 1), 3))
     v, clear = leave_vamp(line, first, i)
     base.confidence = round(base.confidence * clear, 3)
