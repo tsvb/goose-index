@@ -76,6 +76,7 @@ def crossfit(rows, X, A, y, train, want) -> np.ndarray:
 
 
 def freeze(rows, maps, out: Path, data_sha: str) -> dict:
+    clean = not _git("status", "--porcelain", "--", str(EAR))     # before writing anything
     X, A = build(rows), load_audio(maps, rows)
     y = np.array([r["pick"] for r in rows])
     timed = np.array([r["sec"] == r["sec"] for r in rows])
@@ -91,7 +92,7 @@ def freeze(rows, maps, out: Path, data_sha: str) -> dict:
     man = {
         "frozenAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "gitCommit": _git("rev-parse", "HEAD"),
-        "gitClean": not _git("status", "--porcelain", "--", str(EAR)),
+        "gitClean": clean,
         "python": platform.python_version(), "sklearn": sklearn.__version__,
         "code": code_hashes(bool(maps)),
         "model": sha(out / "model.joblib"),
