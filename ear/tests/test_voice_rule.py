@@ -26,3 +26,16 @@ def test_song_flags():
     v = [("a", x) for x in (T, T, F, F)] + [("b", x) for x in (T, F, F, F, F, F)]
     v += [("c", T), ("c", T), ("d", T), ("d", T), ("d", F), ("e", T)]
     assert flagged_songs(v) == {"a", "c"}
+
+
+def test_apply_only_lowers_what_is_contradicted():
+    import pytest
+    from voice.apply import apply
+    m = {"engine": "e", "uniqueId": "1", "jam": {"startSec": 5, "confidence": 0.98}}
+    v = {"songs": ["a"], "versions": ["2"]}
+    assert apply(m, "a", v)["jam"] == {"startSec": 5, "confidence": 0.49}
+    assert apply(m, "b", v)["jam"] == m["jam"]
+    assert apply({**m, "uniqueId": "2"}, "b", v)["jam"]["confidence"] == 0.49
+    assert apply({**m, "jam": None}, "a", v)["jam"] is None
+    with pytest.raises(SystemExit):
+        apply(apply(m, "a", v), "a", v)
