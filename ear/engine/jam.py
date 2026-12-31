@@ -286,14 +286,20 @@ def analyze(feats: list[Features], target: int, partners: list[int], embeds=None
     return place(base, f, start, lo, hi)
 
 
+def peak(energy, start: float, stop: float) -> float | None:
+    """The loudest 20 seconds inside the jam, by their middle; none of the written song counts."""
+    a, b = int(np.ceil(start)) + 10, min(int(stop), len(energy)) - 10
+    if b <= a:
+        return None
+    return float(a + np.argmax(uniform_filter1d(np.array(energy, float), 20)[a:b]))
+
+
 def place(m: JamMap, f: Features, start: float, lo: float, hi: float) -> JamMap:
     """Put the jam's start here, and find its peak and changes from there."""
     m.start, m.low, m.high = start, float(max(0, min(lo, start - SLACK))), float(min(f.duration, max(hi, start + SLACK)))
     m.ret = m.end if m.end < f.duration - 15 else None
     stop = m.ret or f.duration
-    e = np.array(m.energy, float)
-    a, b = int(start), max(int(start) + 1, int(stop))
-    m.peak = float(a + np.argmax(uniform_filter1d(e, 20)[a:b]))
+    m.peak = peak(m.energy, start, stop)
     m.changes = [c for c in changes(f, start, stop) if c["sec"] > start + 10]
     return m
 

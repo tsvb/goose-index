@@ -47,3 +47,11 @@ def test_features_round_trip(tmp_path, pack):
     F[0].save(tmp_path / "x.npz")
     g = Features.load(tmp_path / "x.npz")
     assert g.treble.shape == F[0].treble.shape and abs(g.duration - F[0].duration) < 1e-2
+
+
+def test_peak_stays_inside_the_jam():
+    from engine.jam import peak
+    loud_song = [90] * 100 + [40] * 50 + [60] * 20 + [40] * 30
+    p = peak(loud_song, 100.6, 200)
+    assert 155 <= p <= 165                      # not the song's last loud seconds
+    assert peak(loud_song, 190.5, 200) is None  # too short to hold a peak
