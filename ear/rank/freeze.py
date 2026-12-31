@@ -1,9 +1,13 @@
 """Freeze the ranking, then confirm it on picks the editors had not made yet.
 
-    python -m rank.freeze freeze  [--maps maps.jsonl ...]     # writes rank/freezes/<utc time>/
+    python -m rank.freeze freeze                              # writes rank/freezes/<utc time>/
     python -m rank.freeze confirm --dir rank/freezes/<...>    # later, with a fresh pull
     python -m rank.freeze power                               # picks and months needed
-    python -m rank.freeze current [--maps ...]                # data/rank/current.csv, unfrozen
+    python -m rank.freeze current                             # data/rank/current.csv, unfrozen
+
+No sound is used. Tested on 2022-2025, each year scored from earlier ones, seven ways of
+adding sound changed the AUC at 10 minutes and up by -0.001 to +0.004, none of them clearly
+above zero. `--sound MAPS` is there for further tests.
 
 `freeze` stores two things. (1) A ranking of every timed, unpicked performance. Each is
 scored by a model that never saw its own show, because "unpicked" is exactly what may change.
@@ -37,17 +41,17 @@ FREEZES = Path(__file__).with_name("freezes")
 FLOOR, SECOND_FLOOR = 900, 600
 MIN_PICKS = 150        # below this many new picks at FLOOR, `confirm` gives counts only
 FOLDS = 10
-PINNED = ("engine", "rank")
+PINNED = ("rank",)     # plus the engine, whose maps feed the score, when sound is used
 
 
 def sha(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def code_hashes() -> dict[str, str]:
-    """Every Python file of the engine and the ranker, by path under ear/."""
+def code_hashes(sound: bool) -> dict[str, str]:
+    """Every Python file the scores depend on, by path under ear/."""
     return {str(p.relative_to(EAR)): sha(p)
-            for d in PINNED for p in sorted((EAR / d).rglob("*.py"))}
+            for d in PINNED + (("engine",) if sound else ()) for p in sorted((EAR / d).rglob("*.py"))}
 
 
 def _git(*args) -> str:
@@ -89,7 +93,7 @@ def freeze(rows, maps, out: Path, data_sha: str) -> dict:
         "gitCommit": _git("rev-parse", "HEAD"),
         "gitClean": not _git("status", "--porcelain", "--", str(EAR)),
         "python": platform.python_version(), "sklearn": sklearn.__version__,
-        "code": code_hashes(),
+        "code": code_hashes(bool(maps)),
         "model": sha(out / "model.joblib"),
         "maps": {Path(p).name: sha(p) for p in maps},
         "audioInUse": model.audio.on,
@@ -152,7 +156,7 @@ def confirm(man: dict, folder: Path, rows, maps=(), min_picks=MIN_PICKS, reps=40
     # old: ranked at the freeze. new: played or timed since, scored by the frozen model.
     recs = [(now[u]["pick"], e["score"], e["sec"], e["show"], 0)
             for u, e in frozen.items() if u in now]
-    changed = sorted(k for k, v in code_hashes().items() if man["code"].get(k) != v)
+    changed = sorted(k for k, v in code_hashes(bool(man["maps"])).items() if man["code"].get(k) != v)
     changed += sorted(k for k in man["code"] if not (EAR / k).exists())
     ok = not changed and sha(folder / "model.joblib") == man["model"]
     if ok:
@@ -237,7 +241,7 @@ def main(argv=None):
     ap.add_argument("command", choices=["freeze", "confirm", "power", "current"])
     ap.add_argument("--csv", type=Path, help="use this pull instead of making a fresh one")
     ap.add_argument("--db", help="database to pull from, read only")
-    ap.add_argument("--maps", nargs="*", default=[])
+    ap.add_argument("--sound", dest="maps", metavar="MAPS", nargs="*", default=[])
     ap.add_argument("--dir", type=Path)
     a = ap.parse_args(argv)
     path = a.csv or pull(db=a.db)

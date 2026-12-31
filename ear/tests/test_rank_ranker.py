@@ -149,6 +149,12 @@ def test_freeze_then_confirm(tmp_path):
     assert not out["codeUnchanged"] and out["newPicksOnLaterShows"] == 0
 
 
+def test_a_freeze_pins_only_the_code_its_scores_use():
+    assert not any(k.startswith("engine") for k in fz.code_hashes(sound=False))
+    assert any(k.startswith("engine") for k in fz.code_hashes(sound=True))
+    assert "rank/model.py" in fz.code_hashes(sound=False)
+
+
 def test_frozen_score_does_not_depend_on_its_own_label():
     rows = season()
     X, y = build(rows), np.array([r["pick"] for r in rows])
