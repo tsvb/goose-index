@@ -48,6 +48,8 @@ a{color:inherit;text-underline-offset:3px}
 <section class="alt" id="needs"><h2>What this needs from you</h2>
 <ol>
 <li><b>Read the tape collection's notice</b><span>Its rule, from <a href="https://archive.org/details/GooseBand">the band's archive.org page</a>: "No captures of the actual official live streams of the band's performances are allowed. Do not upload these captures. As always, audience recordings are still allowed." It says nothing for or against measuring them. The work goes ahead on audience recordings only; say so if you read it differently.</span></li>
+<li><b>Say where "Hot Tea" starts jamming</b><span>Its versions split between about 3:15 and about 7:30. The chords stay with the song for minutes after the melody has left it, so the measuring cannot tell which moment counts, and it shows neither. "Arrow" looks the same so far. Listen to a typical version and comment here or say so in the chat; the answer decides how every song built this way is treated.</span></li>
+<li><b>Check two or three starts by ear</b><span>Pick any from "Arcadia" or "Madhuvan" and play the tape file from the time given under its map. Leave out any you might want among your 100 private marks.</span></li>
 <li><b>Mark 100 jam starts by ear</b><span>You, or a listener you name. Keep the marks and the list of which jams you chose out of both repositories and out of chat. Wait for the tape count, so that every jam you draw has a tape. About 20 extra marks that we may see would help tune the ear.</span></li>
 <li><b>Your purchased Bandcamp shows</b><span>As files. Audio cannot go into the repositories; you can run the measuring step on your own computer and hand over only the numbers.</span></li>
 <li><b>Files bought from nugs.net: yes or no</b><span>Read <a href="https://www.nugs.net/terms.html">its terms</a> first. Until you say yes, none are used.</span></li>
@@ -98,19 +100,20 @@ function card(){const c=$('card');c.replaceChildren();if(!cur){c.append(h('p','N
  for(const q of m.changes)if(j)s.append(el('line',{x1:x(q.sec),x2:x(q.sec),y1:H-26,y2:H-18,stroke:'#9FABCE','stroke-width':2}));
  s.append(el('text',{x:0,y:H-3,fill:'#9FABCE','font-size':14},'0:00'),el('text',{x:W,y:H-3,fill:'#9FABCE','font-size':14,'text-anchor':'end'},mm(m.durationSec)));
  c.append(h('p',j?`Measured against ${m.versionsCompared} other versions. Start likely between ${mm(j.low)} and ${mm(j.high)}; peak near ${mm(j.peakSec)}. Confidence ${Math.round(j.confidence*100)}%.`:`Measured against ${m.versionsCompared} other versions. The start could not be placed with confidence, so it is not shown.`));
- if(/^https:\/\/archive\.org\//.test(m.url)){const a=h('a','The tape on archive.org');a.href=m.url;c.append(a)}}
+ if(/^https:\/\/archive\.org\//.test(m.url)){const a=h('a','The tape on archive.org'),q=h('p',j?`To check it, play "${m.file.replace(/^.*\//,'')}" from ${mm(j.startSec+m.off)}${m.off>=3?`; that file opens with about ${Math.round(m.off)} seconds before the song`:''}. `:'');a.href=m.url;q.append(a);c.append(q)}}
 function list(){$('list').replaceChildren(...vis.slice(0,n).map(v=>{const r=h('tr'),a=h('td'),b=h('button',v.song);b.onclick=()=>{cur=v;plot();card();$('card').scrollIntoView({block:'nearest'})};a.append(b);
  r.append(a,h('td',day(v.date)),h('td',mm(v.sec),'n'),h('td',usual[v.song].n>=5?mm(usual[v.song].m):'too few','n hide'));return r}));$('more').hidden=n>=vis.length}
 $('more').onclick=()=>{n+=25;list()};
-for(const i of['song','year','show','sort'])$(i).onchange=()=>{try{localStorage.setItem('jm-'+i,$(i).value)}catch{}pick()};
+for(const i of['song','year','show','sort'])$(i).onchange=()=>{try{localStorage.setItem('jm2-'+i,$(i).value)}catch{}pick()};
 $('plot').onclick=e=>{const r=$('plot').getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;let b=null,d=900;for(const v of vis){const q=(v.px-X)**2+(v.py-Y)**2;if(q<d){d=q;b=v}}if(b){cur=b;plot();card()}};
 fetch('versions.json').then(r=>r.json()).then(d=>{V=d;const by={};for(const v of V)(by[v.song]??=[]).push(v.sec);
  for(const s in by){const q=by[s].sort((a,b)=>a-b);usual[s]={n:q.length,m:q[q.length>>1]}}
  for(const s of Object.keys(by).sort()){const o=h('option',`${s} (${by[s].length})`);o.value=s;$('song').append(o)}
  for(const y of[...new Set(V.map(v=>v.date.slice(0,4)))])$('year').append(h('option',y));
  const u=V.filter(v=>!v.pick).length,m=V.filter(v=>v.map).length;
- $('status').textContent=`Goose has played ${V.length.toLocaleString('en-US')} versions of 15 minutes or longer since 2021, and ${u} of them are not on the jam chart. `+(m?`${m} have been measured so far; choose "Mapped only" under Show to see them.`:'None has been measured yet: the first audience recordings are being measured now.');
- for(const i of['song','year','show','sort'])try{const s=localStorage.getItem('jm-'+i);if(s!=null&&[...$(i).options].some(o=>o.value===s))$(i).value=s}catch{}
+ $('status').textContent=`Goose has played ${V.length.toLocaleString('en-US')} versions of 15 minutes or longer since 2021, and ${u} of them are not on the jam chart. `+(m?`${m} have been measured so far, and ${V.filter(v=>v.map&&v.map.jam&&v.map.jam.confidence>=.5).length} show a jam start; the others were too uncertain to show one.`:'None has been measured yet: the first audience recordings are being measured now.');
+ if(m)$('show').value='map';
+ for(const i of['song','year','show','sort'])try{const s=localStorage.getItem('jm2-'+i);if(s!=null&&[...$(i).options].some(o=>o.value===s))$(i).value=s}catch{}
  pick()}).catch(()=>{$('status').textContent='The list of versions did not load. Reload the page to try again.'});
 const ro=new ResizeObserver(()=>{plot();card()});ro.observe($('plot'));
 }</script></body></html>

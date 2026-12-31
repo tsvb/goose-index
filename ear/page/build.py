@@ -38,7 +38,8 @@ def main():
             r["score"] = round(rank[p["unique_id"]], 4)
         if p["unique_id"] in maps:
             m = maps[p["unique_id"]][1]
-            r["map"] = {k: m[k] for k in ("durationSec", "energy", "jam", "changes", "versionsCompared")} | {"url": m["recording"]["url"]}
+            r["map"] = {k: m[k] for k in ("durationSec", "energy", "jam", "changes", "versionsCompared")} | {
+                "url": m["recording"]["url"], "file": m["recording"]["file"], "off": m["recording"]["songOffsetSec"]}
         rows.append(r)
     rows.sort(key=lambda r: (r["date"], r["id"]))
     (OUT / "versions.json").write_text("[\n" + ",\n".join(json.dumps(r, separators=(",", ":")) for r in rows) + "\n]\n")
