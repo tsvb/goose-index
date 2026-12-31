@@ -55,3 +55,29 @@ def test_peak_stays_inside_the_jam():
     p = peak(loud_song, 100.6, 200)
     assert 155 <= p <= 165                      # not the song's last loud seconds
     assert peak(loud_song, 190.5, 200) is None  # too short to hold a peak
+
+
+def test_confidence_asks_for_the_song_right_before_the_jam():
+    from engine.jam import known_before
+    yes, no = (lambda s: [True] * (2 * s)), (lambda s: [False] * (2 * s))
+    k = lambda *x: np.array(sum(x, []))
+    assert known_before(k(yes(200)), 400) == 1
+    assert known_before(k(yes(100), no(90), yes(100)), 400) == 1        # a solo the song returns from
+    assert known_before(k(yes(100), no(300), yes(100)), 320) < 0.2      # two rival open stretches
+    assert known_before(k(yes(200), no(40)), 400) < 0.5                 # not written right before
+    assert known_before(k(yes(15)), 400) < 0.3                          # hardly any song at all
+
+
+def test_a_few_other_versions_can_object():
+    from engine.jam import JamMap, second_opinion
+    def m(start, shift=0):
+        p = np.arange(800)
+        return JamMap(0, 400, [], start=start, confidence=0.9, paths=np.array([p]), who=[0])
+    a, b = m(100.0), m(300.0)
+    a.who, b.who = [1], [0]
+    second_opinion({0: a, 1: b})
+    assert a.confidence < 0.5 and b.confidence < 0.5
+    a, b = m(100.0), m(104.0)
+    a.who, b.who = [1], [0]
+    second_opinion({0: a, 1: b})
+    assert a.confidence == b.confidence == 0.9

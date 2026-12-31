@@ -11,6 +11,7 @@ MIN_PARTNERS = 2
 BACK = 20.0          # seconds of the written melody that count as the song coming back
 SLACK = 5.0          # no start is known better than this: each frame hears 4 s either side
 MAX_PARTNERS = 32
+NEAR = 15.0          # seconds; two places this close are the same answer
 AWAY = 0.65          # of the written level; a vamp half the pack shares is already the jam
 
 
@@ -203,6 +204,21 @@ def leave_vamp(line: np.ndarray, first: int, start: int, w=None, level=1.0) -> t
     return v, float(np.clip(drop, 0, 1))
 
 
+def known_before(known: np.ndarray, jam: float) -> float:
+    """How sure the pack is that the song itself came right before the jam (0-1).
+
+    The jam follows the last written passage before the longest open stretch. So the minute
+    before it must be written music, a minute of the song must be known in all, and no
+    earlier gap may rival the jam. A shorter gap that the song returns from is no mark
+    against it.
+    """
+    n = int(60 / STEP)
+    if not len(known):
+        return 0.0
+    gap = max((b - a for a, b in _runs(~known)), default=0) * STEP
+    return float(np.mean(known[-n:]) * min(1.0, known.sum() / n) * np.clip(2 * (1 - gap / max(jam, 1e-6)), 0, 1))
+
+
 def analyze(feats: list[Features], target: int, partners: list[int], embeds=None, seed=0, lines=None) -> JamMap:
     f = feats[target]
     base = JamMap(0.0, f.duration, energy_curve(f).tolist())
@@ -273,13 +289,13 @@ def analyze(feats: list[Features], target: int, partners: list[int], embeds=None
         contrast = 0.6 * np.clip((line[first:a].mean() - line[a:b].mean()) / ref, 0, 1) if a > first else 0.0
     near = np.mean(np.abs(np.nan_to_num(boots, nan=1e9) - start) <= 15)
     crowd = 1 - np.exp(-len(partners) / 4)
-    # The pack has to recognize the song from its opening on, not only somewhere inside it.
-    opening = np.clip(np.mean(w[first:i] >= 0.5 * level) if i > first else 0, 0, 1)
+    opening = known_before(w[first:i] >= 0.5 * level, (seg[1] - i) * STEP)
     base.confidence = float(np.round(near * contrast ** 0.5 * crowd * opening * np.clip(level / 0.6, 0, 1), 3))
     v, clear = leave_vamp(line, first, i, w, level)
     base.sure, base.chords, base.end = base.confidence, start, seg[1] * STEP
     base.paths, base.who = paths.astype(np.int32), partners
-    base.confidence = round(base.confidence * clear, 3)
+    if (i - v) * STEP > NEAR:      # closer than that, the two readings are one answer
+        base.confidence = round(base.confidence * clear, 3)
     if v < i:
         base.walked = (i - v) * STEP
         lo, start = min(lo, v * STEP), v * STEP
@@ -339,8 +355,10 @@ def second_opinion(maps: dict[int, JamMap]) -> None:
     starts = {i: m.start for i, m in got.items()}
     for m in got.values():
         at = np.array(carried(m, starts))
-        if len(at) >= 5:
-            share = float(np.mean(abs(at - m.start) <= 15))
+        if len(at):
+            agree = int(np.sum(abs(at - m.start) <= NEAR))
+            # Under five voices, each counts for less, but one that disagrees still counts.
+            share = agree / len(at) if len(at) >= 5 else (agree + 1.6) / (len(at) + 2)
             m.confidence = round(m.confidence * float(np.clip((share - 0.5) / 0.3, 0, 1)), 3)
 
 
