@@ -59,6 +59,16 @@ Applied, the rule withheld the start of 122 performances, 102 of them in those t
 performances showed a start before and 1,511 after. A start that passed is not confirmed. Moved a
 minute early, a start is caught only about 4 times in 10.
 
+### More tapes of the two flagged songs
+
+Later the same day, more recordings of the two flagged songs were measured for another test
+([TRIED.md](TRIED.md)). "Turned Clouds" was contradicted in 5 of 6 added versions, so 10 of 12 in all.
+"Madhuvan" was contradicted in 0 of 5, so 3 of 11, which is under the half that flags a song.
+
+"Madhuvan" stays withheld. Only disputed songs got extra tapes, so lifting its flag would mean
+measuring until the answer changed, and 3 of 11 is still well above the 28 of 503 over all songs. The
+flag rests on thin evidence, and this is the weakest call the check makes.
+
 ## Running it again
 
 From `ear/`, after a remap (`python -m engine.cli map` writes `data/maps.engine.jsonl`):

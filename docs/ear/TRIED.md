@@ -26,3 +26,19 @@ say whether it deserves more work.
 
 Taking the longest stretch with no repeats landed within 15 seconds of the full engine 65% of the
 time, and 75% where four settings agreed. Not good enough for songs with too few tapes.
+
+## Singing as the judge between two exits (December 31, 2026)
+
+For songs with two or more candidate exits: rule out an exit when singing contradicts it in most of
+the versions tested, and keep the last one left. 127 more permitted recordings were measured, giving
+8 to 12 per song. The bar, set beforehand, was three or more of 13 held-out songs resolved. One was
+("Elmeg The Wise"), and its two halves of the nights did not agree. No start is shown because of it.
+
+- Most versions have no singing between the disputed exits, so singing decides nothing there.
+- On 12 control songs, a false exit planted 60 seconds early was rejected in 5. Singing borrowed
+  from other songs still resolved 3.2% of draws on the held-out songs, and 16% on "All I Need."
+
+"Arrow" is a lead, not a result. Singing contradicted the earlier exit in 9 of 12 versions and the
+later one in 0 of 6. But "Arrow" was a tuning song, a setting was loosened after its singing was seen,
+and both halves resolved in only one of six splits. A fair test would run the same rule, unchanged,
+on "Arrow" recordings not measured yet, or use marks by ear.
