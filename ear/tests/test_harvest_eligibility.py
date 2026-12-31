@@ -85,3 +85,12 @@ def test_override_lifts_review_never_exclusion():
     assert judge(ident=ident, source="nugs", overrides=o)["verdict"] == "excluded"
     o = {"items": {ident: {"use": False, "why": "bad"}}}
     assert judge(ident=ident, overrides=o)["verdict"] == "excluded"
+
+
+@pytest.mark.parametrize("notes,verdict", [
+    ("Follow https://www.facebook.com/SomeTapers and Instagram: @sometapers", "eligible"),
+    ("From https://www.facebook.com/somepage/videos/123", "review"),
+    ("Captured from Facebook Live", "review"),
+    ("https://www.facebook.com/SomeTapers pulled from YouTube", "review")])
+def test_a_promoted_page_is_not_a_source(notes, verdict):
+    assert judge(notes=notes)["verdict"] == verdict

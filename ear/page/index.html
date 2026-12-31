@@ -47,7 +47,6 @@ a{color:inherit;text-underline-offset:3px}
 </header>
 <section class="alt" id="needs"><h2>What this needs from you</h2>
 <ol>
-<li><b>Allow the machines that hold the recordings</b><span>In the cloud environment menu in the session's title bar, choose Edit, then Network access. Under Allowed domains add <code>*.us.archive.org</code> and <code>*.ca.archive.org</code>, and leave Allow package managers ticked. You already allowed <code>archive.org</code>, which gives the list of tapes; the recordings sit on many numbered machines under these two names. No tape can be measured before this.</span></li>
 <li><b>Read the tape collection's notice</b><span>Its rule, from <a href="https://archive.org/details/GooseBand">the band's archive.org page</a>: "No captures of the actual official live streams of the band's performances are allowed. Do not upload these captures. As always, audience recordings are still allowed." It says nothing for or against measuring them. The work goes ahead on audience recordings only; say so if you read it differently.</span></li>
 <li><b>Mark 100 jam starts by ear</b><span>You, or a listener you name. Keep the marks and the list of which jams you chose out of both repositories and out of chat. Wait for the tape count, so that every jam you draw has a tape. About 20 extra marks that we may see would help tune the ear.</span></li>
 <li><b>Your purchased Bandcamp shows</b><span>As files. Audio cannot go into the repositories; you can run the measuring step on your own computer and hand over only the numbers.</span></li>
@@ -60,7 +59,7 @@ a{color:inherit;text-underline-offset:3px}
 <div><b>Beat length</b><span class="mute">at picking the jams elgoose.net's editors add after the code is frozen.</span></div>
 <div><b>Every permitted tape</b><span class="mute">mapped, including those of the versions the jam chart leaves out.</span></div>
 </div></section>
-<section><h2>Where things stand</h2><p>The code that finds jam starts is written and has only heard made-up songs, which find bugs and prove nothing about Goose. The tape collector is reading the list of the band's audience recordings; it cannot download them yet. No real jam start has been placed, and neither final check has been run.</p>
+<section><h2>Where things stand</h2><p>The code that finds jam starts is written and has only heard made-up songs, which find bugs and prove nothing about Goose. The tape collector can now reach the band's audience recordings on archive.org and is measuring a first few songs. Each recording is deleted once it has been measured. No real jam start has been placed, and neither final check has been run.</p>
 <p>A first ranking exists. It uses length, the song's history, the setlist and past picks, but no sound yet. On 2026 shows set aside until it was finished, it told picks from the rest a little better than length alone among versions of 10 minutes or longer: 0.856 against 0.832, where 1 is perfect and 0.5 is a coin toss (773 timed performances of all lengths, 153 picks; the gain is likely between 0.008 and 0.042). To see its order, choose "Most like a jam chart pick" above.</p>
 <p>The check on future picks will be slow. At today's small lead, new picks would take over a year to be more likely than not to settle it. A bigger lead from the sound itself is the realistic way to shorten that.</p></section>
 <section class="alt"><p><small>Setlists, times and the jam chart come from <a href="https://elgoose.net">elgoose.net</a>, a community project; the picks are its editors' own. Non-commercial, not affiliated with Goose. This page holds measurements, never audio.</small></p></section>
@@ -109,7 +108,7 @@ fetch('versions.json').then(r=>r.json()).then(d=>{V=d;const by={};for(const v of
  for(const s of Object.keys(by).sort()){const o=h('option',`${s} (${by[s].length})`);o.value=s;$('song').append(o)}
  for(const y of[...new Set(V.map(v=>v.date.slice(0,4)))])$('year').append(h('option',y));
  const u=V.filter(v=>!v.pick).length,m=V.filter(v=>v.map).length;
- $('status').textContent=`Goose has played ${V.length.toLocaleString('en-US')} versions of 15 minutes or longer since 2021, and ${u} of them are not on the jam chart. `+(m?`${m} have been measured so far.`:'None has been measured yet: the list of tapes on archive.org can be read, but the recordings themselves are still blocked.');
+ $('status').textContent=`Goose has played ${V.length.toLocaleString('en-US')} versions of 15 minutes or longer since 2021, and ${u} of them are not on the jam chart. `+(m?`${m} have been measured so far.`:'None has been measured yet: the first audience recordings are being measured now.');
  for(const i of['song','year','show','sort'])try{const s=localStorage.getItem('jm-'+i);if(s!=null&&[...$(i).options].some(o=>o.value===s))$(i).value=s}catch{}
  pick()}).catch(()=>{$('status').textContent='The list of versions did not load. Reload the page to try again.'});
 const ro=new ResizeObserver(()=>{plot();card()});ro.observe($('plot'));

@@ -37,6 +37,12 @@ BOARD_AS_PLACE = re.compile(
 BOARD_PLACE_AFTER = re.compile(r"^\s*(?:cage|rail|area|booth|riser|tent|barrier)\b", re.I)
 MATRIX = re.compile(r"\bmatrix(?:ed)?\b|\bmtx\b", re.I)
 
+# A page or handle someone is promoting says nothing about the audio. A link to a video,
+# a live post or a watch page still does, so those are left in place.
+SOCIAL_LINK = re.compile(
+    r"(?:https?://)?(?:www\.|m\.)?(?:facebook|instagram)\.com/(?![\w./?=&-]*(?:live|video|watch|reel))[\w./?=&-]*"
+    r"|\b(?:facebook|instagram)\s*:\s*@\w+", re.I)
+
 # Strong enough on its own to say "microphones in the room".
 MICS = re.compile(
     r"\baud\b|\baudience\b|\bschoeps\b|\bneumann\b|\bkm\s?-?1[48]\d\b|\bmk\s?-?(?:4|5|8|21|22|41)v?\b|\bakg\b|\bck\s?-?(?:1|6[123]|8)\b|"
@@ -104,6 +110,7 @@ def classify(rec, sbd_permitted=False):
                             + [t["title"] for t in rec["tracks"]] + [t["name"] for t in rec["tracks"]]))
     if rec["venue"]:
         aside = aside.replace(_norm(rec["venue"]), " ")
+    aside = SOCIAL_LINK.sub(" ", aside)
     for name, neg, snip in _find(OFFICIAL, origin):
         (review if neg else excluded).append(f"{name} {'denied' if neg else 'named'} in source fields: \"{snip}\"")
     for name, neg, snip in _find(OFFICIAL, aside):
