@@ -94,3 +94,19 @@ def test_override_lifts_review_never_exclusion():
     ("https://www.facebook.com/SomeTapers pulled from YouTube", "review")])
 def test_a_promoted_page_is_not_a_source(notes, verdict):
     assert judge(notes=notes)["verdict"] == verdict
+
+
+@pytest.mark.parametrize("notes,verdict", [
+    ("Thanks https://www.facebook.com/SomeLiveMusicCollective", "eligible"),
+    ("Setlist courtesy of setlist.fm ( https://www.setlist.fm/setlist/goose/2024/x.html )", "eligible"),
+    ("Set 1: Sirius* > Madhuvan", "eligible"),
+    ("Recorded off Sirius XM", "review"),
+    ("Purchase the band's official merchandise.", "eligible"),
+    ("This is the official release", "review"),
+    ("Location: Left Front Corner Of Soundboard 10' High", "eligible"),
+    ("Location: SBD, DIN A @ 12'", "eligible"),
+    ("Setup Center Left - Front Row of the SBD", "eligible"),
+    ("Location: 5th row. Mixed with SBD", "review"),
+    ("Some patches from SBD in set 2", "review")])
+def test_harmless_words_in_the_notes(notes, verdict):
+    assert judge(notes=notes)["verdict"] == verdict

@@ -32,16 +32,25 @@ NEGATED = re.compile(r"\b(?:not?|non|never|without|isn'?t|wasn'?t|aren'?t|un)[\s
 BOARD = re.compile(r"\bsbds?\b|\bsound\s?-?boards?\b|\bboard\s+(?:feed|patch|mix|tape|recording)\b|"
                    r"\b(?:console|desk|foh)\s+(?:feed|patch|mix|out)\b|\bstage\s?mix\b|\biem\b|\bin[ -]ear\s+(?:mix|feed|monitor)", re.I)
 BOARD_AS_PLACE = re.compile(
-    r"(?:\b(?:behind|front of|near|next to|beside|left of|right of|above|by|at|before|past|off|outside)|@|"
+    r"(?:\b(?:behind|front of|near|next to|beside|left of|right of|above|by|at|before|past|off|outside|inside|"
+    r"(?:corner|side|rear|back|middle|center|row)(?:\s+of)?|location\s*[:\-])|@|"
     r"\d\s*(?:'|ft|feet)(?:\s+\w+)?)\s*(?:the\s+)?$", re.I)
-BOARD_PLACE_AFTER = re.compile(r"^\s*(?:cage|rail|area|booth|riser|tent|barrier)\b", re.I)
+BOARD_PLACE_AFTER = re.compile(r"^\s*(?:cage|rail|area|booth|riser|tent|barrier|canopy|enclosure|pit|/\s?lighting)\b", re.I)
 MATRIX = re.compile(r"\bmatrix(?:ed)?\b|\bmtx\b", re.I)
 
-# A page or handle someone is promoting says nothing about the audio. A link to a video,
-# a live post or a watch page still does, so those are left in place.
-SOCIAL_LINK = re.compile(
-    r"(?:https?://)?(?:www\.|m\.)?(?:facebook|instagram)\.com/(?![\w./?=&-]*(?:live|video|watch|reel))[\w./?=&-]*"
-    r"|\b(?:facebook|instagram)\s*:\s*@\w+", re.I)
+# Words in the notes that say nothing about where the audio came from. Each was read in real
+# notes: a promoted page or channel, setlist.fm credits, Radio City's web address, the "Sirius"
+# the band opened with in December 2024, and requests to buy official merchandise or releases.
+# A link to one video, a live post or a watch page stays in place, and so does "Sirius XM".
+HARMLESS = re.compile(
+    r"(?:https?://)?(?:www\.|m\.)?(?:facebook|instagram)\.com/(?![\w./?=&%-]*(?:/live|video|watch|reel))[\w./?=&%-]*"
+    r"|\b(?:facebook|instagram)\s*:\s*@\w+"
+    r"|(?:https?://)?(?:www\.)?youtube\.com/(?:@|channel/|user/|c/)[\w./-]*"
+    r"|(?:https?://)?(?:www\.)?setlist\.fm\b[\w./?=&%-]*"
+    r"|\bradio-city-music-hall\b"
+    r"|\bsirius\b(?!\s?xm)(?!\s+(?:radio|satellite|broadcast|feed))"
+    r"|\bofficial\s+(?:merch\w*|set\s?list|show\s+poster|poster|print)\b"
+    r"|\b(?:buying|purchasing|purchase|buy)\s+official(?:ly)?\s+release[sd]?\b", re.I)
 
 # Strong enough on its own to say "microphones in the room".
 MICS = re.compile(
@@ -110,7 +119,7 @@ def classify(rec, sbd_permitted=False):
                             + [t["title"] for t in rec["tracks"]] + [t["name"] for t in rec["tracks"]]))
     if rec["venue"]:
         aside = aside.replace(_norm(rec["venue"]), " ")
-    aside = SOCIAL_LINK.sub(" ", aside)
+    aside = HARMLESS.sub(" ", aside)
     for name, neg, snip in _find(OFFICIAL, origin):
         (review if neg else excluded).append(f"{name} {'denied' if neg else 'named'} in source fields: \"{snip}\"")
     for name, neg, snip in _find(OFFICIAL, aside):
