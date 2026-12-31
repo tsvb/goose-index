@@ -1,0 +1,28 @@
+from voice.rule import contradicts, flagged_songs
+
+
+def test_a_verse_soon_after_the_start_then_a_long_jam_contradicts():
+    assert contradicts([(20, 90), (160, 180)], 100, 900)
+
+
+def test_singing_that_ends_the_song_does_not():
+    assert not contradicts([(220, 260)], 100, 300)
+
+
+def test_short_far_or_earlier_singing_does_not():
+    assert not contradicts([(150, 157), (300, 330), (60, 108)], 100, 900)
+
+
+def test_singing_after_the_shown_return_does_not():
+    assert not contradicts([(200, 230)], 100, 190)
+
+
+def test_the_unsung_stretch_stops_at_the_next_singing():
+    assert not contradicts([(200, 210), (260, 280)], 100, 900)
+
+
+def test_song_flags():
+    T, F = True, False
+    v = [("a", x) for x in (T, T, F, F)] + [("b", x) for x in (T, F, F, F, F, F)]
+    v += [("c", T), ("c", T), ("d", T), ("d", T), ("d", F), ("e", T)]
+    assert flagged_songs(v) == {"a", "c"}
