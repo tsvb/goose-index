@@ -119,3 +119,9 @@ def test_eligible_keeps_failures_and_hides_the_engine():
     rows = eligible(maps, songs)
     assert [(r["uniqueId"], r["recordingId"]) for r in rows] == [("1", "r"), ("2", "r"), ("4", "y")]
     assert not any("jam" in k.lower() or "conf" in k.lower() for r in rows for k in r)
+    assert [r["uniqueId"] for r in eligible(maps, songs, {"2"})] == ["1", "4"]
+
+
+def test_practice_songs_are_known_to_the_draw():
+    from check.draw import seen
+    assert len(seen()) >= 16

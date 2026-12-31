@@ -21,7 +21,13 @@ MARKS, RESERVES, MIN_MINUTES = 100, 50, 10
 BANDS = [10, 15, 20]
 
 
-def eligible(maps, songs) -> list[dict]:
+def seen() -> set[str]:
+    """Performances whose practice marks the builders may see. They can never be drawn."""
+    with open(Path(__file__).with_name("practice.csv"), newline="", encoding="utf-8") as f:
+        return {r["uniqueId"] for r in csv.DictReader(f)}
+
+
+def eligible(maps, songs, leave_out=frozenset()) -> list[dict]:
     """One recording per performance: the longest, ties by ID, whatever the engine made of it."""
     best = {}
     for (uid, rec), m in sorted(maps.items()):
@@ -30,7 +36,7 @@ def eligible(maps, songs) -> list[dict]:
     out = []
     for uid, m in sorted(best.items()):
         minutes = m["durationSec"] / 60
-        if minutes >= MIN_MINUTES and uid in songs:
+        if minutes >= MIN_MINUTES and uid in songs and uid not in leave_out:
             r = m["recording"]
             out.append(dict(zip(COLS, [uid, r["id"], songs[uid]["song"], songs[uid]["show_date"],
                                        r.get("file", ""), r.get("url", ""), round(minutes, 1)])))
@@ -82,7 +88,7 @@ def main(argv=None):
     if a.cmd == "eligible":
         with open(a.songs, newline="", encoding="utf-8") as f:
             songs = {r["unique_id"]: r for r in csv.DictReader(f)}
-        rows, cols, mode = eligible(read_maps(a.maps), songs), COLS, "w"
+        rows, cols, mode = eligible(read_maps(a.maps), songs, seen()), COLS, "w"
     else:
         outside_repo(a.out)
         if a.out.exists():

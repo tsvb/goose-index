@@ -14,7 +14,8 @@ Run every command from `ear/`.
     python -m check.draw eligible --maps <maps.jsonl> --songs data/performances.csv --out data/eligible.csv
 
 It holds every performance of 10 minutes or longer that the engine was run on, one recording
-each, including those where it found no jam or was unsure. It does not say what the engine found.
+each, including those where it found no jam or was unsure. It does not say what the engine found. Performances in
+`practice.csv` are left out, because the builders see the marks made on those.
 
 ## 2. The marker draws, in private
 
