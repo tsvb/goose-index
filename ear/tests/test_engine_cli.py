@@ -1,5 +1,8 @@
 import csv, json, subprocess, wave
 import numpy as np
+from types import SimpleNamespace
+from engine import jam
+from engine.jam import JamMap, settle
 from engine import cli
 from engine.features import SR
 from tests.synth import song, version
@@ -26,7 +29,7 @@ def test_files_to_maps(tmp_path, monkeypatch):
     (tmp_path / "harvest").mkdir(); (tmp_path / "harvest" / "fetched.json").write_text(json.dumps(got))
     with open(tmp_path / "performances.csv", "w") as f:
         w = csv.DictWriter(f, rows[0]); w.writeheader(); w.writerows(rows)
-    maps = [x for v in [cli.versions()] for x in cli.some_versions((v, range(len(v))))]
+    maps = [cli.as_json(v[i], m) for v in [cli.versions()] for i, m in cli.some_versions((v, range(len(v)))).items()]
     assert len(maps) == 6
     for m in maps:
         assert len(m["energy"]) == int(np.ceil(m["durationSec"]))
@@ -52,11 +55,33 @@ def test_a_long_intro_is_not_trimmed_as_crowd_noise():
     assert cli.lead_in(282, 1124, None) == 30      # no listed time to go by
 
 
-def test_a_song_whose_versions_disagree_says_less():
-    def song(walks):
-        maps = [{"walked": w, "jam": {"confidence": 0.8}} for w in walks]
-        cli.settle(maps)
-        return [m["jam"]["confidence"] for m in maps]
-    assert song([0] * 9 + [200]) == [0.8] * 10
-    assert max(song([0] * 5 + [240] * 6)) < 0.2
-    assert song([240] * 10) == [0.8] * 10
+def disputed(drift):
+    """Eight versions sharing chords to 7:30 and a melody to 3:20; half notice the melody."""
+    maps = {}
+    for i in range(8):
+        paths = []
+        for j in range(8):
+            if j == i:
+                continue
+            p = np.arange(1200)
+            p[600:] += int(2 * (drift[j] - drift[i]))
+            paths.append(p)
+        walked = 250.0 if i % 2 else 0.0
+        maps[i] = JamMap(0.0, 600.0, [50] * 600, start=450.0 - walked, low=440.0, high=460.0, confidence=0.7,
+                         walked=walked, sure=0.8, chords=450.0, end=600.0, paths=np.array(paths),
+                         who=[j for j in range(8) if j != i])
+    return maps
+
+
+def test_versions_settle_a_disputed_stretch_together(monkeypatch):
+    monkeypatch.setattr(jam, "changes", lambda *a: [])
+    f = SimpleNamespace(duration=600.0)
+    loose = disputed([0, 40, -30, 25, -45, 10, 60, -15])
+    assert settle(loose, lambda i: f) > jam.LOOSE
+    assert all(abs(m.start - 200) <= 10 and m.confidence >= 0.5 for m in loose.values())
+    fixed = disputed([0, 1, -1, 0, 1, 0, -1, 0])
+    assert settle(fixed, lambda i: f) < jam.FIXED
+    assert all(m.start == 450 and m.confidence >= 0.5 for m in fixed.values())
+    unclear = disputed([0, 8, -4, 12, 4, -8, 10, 2])
+    settle(unclear, lambda i: f)
+    assert all(m.confidence == 0 for m in unclear.values())

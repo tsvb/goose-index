@@ -28,6 +28,11 @@ class JamMap:
     partners: int = 0
     support: np.ndarray | None = None
     walked: float = 0.0  # seconds the start was moved back because only the melody had left
+    sure: float = 0.0    # confidence before asking whether the melody or the chords decide
+    chords: float | None = None      # where the chords leave, whatever the melody did
+    end: float | None = None
+    paths: np.ndarray | None = None  # this version's frames in each partner's, -1 for none
+    who: list[int] = field(default_factory=list)
 
 
 def _runs(mask):
@@ -262,16 +267,86 @@ def analyze(feats: list[Features], target: int, partners: list[int], embeds=None
     opening = np.clip(np.mean(w[first:i] >= 0.5 * level) if i > first else 0, 0, 1)
     base.confidence = float(np.round(near * contrast ** 0.5 * crowd * opening * np.clip(level / 0.6, 0, 1), 3))
     v, clear = leave_vamp(line, first, i)
+    base.sure, base.chords, base.end = base.confidence, start, seg[1] * STEP
+    base.paths, base.who = paths.astype(np.int32), partners
     base.confidence = round(base.confidence * clear, 3)
     if v < i:
         base.walked = (i - v) * STEP
         lo, start = min(lo, v * STEP), v * STEP
-    base.start, base.low, base.high = start, float(max(0, min(lo, start - SLACK))), float(min(f.duration, max(hi, start + SLACK)))
-    end = seg[1] * STEP
-    base.ret = end if end < f.duration - 15 else None
-    stop = base.ret or f.duration
-    e = np.array(base.energy, float)
+    return place(base, f, start, lo, hi)
+
+
+def place(m: JamMap, f: Features, start: float, lo: float, hi: float) -> JamMap:
+    """Put the jam's start here, and find its peak and changes from there."""
+    m.start, m.low, m.high = start, float(max(0, min(lo, start - SLACK))), float(min(f.duration, max(hi, start + SLACK)))
+    m.ret = m.end if m.end < f.duration - 15 else None
+    stop = m.ret or f.duration
+    e = np.array(m.energy, float)
     a, b = int(start), max(int(start) + 1, int(stop))
-    base.peak = float(a + np.argmax(uniform_filter1d(e, 20)[a:b]))
-    base.changes = [c for c in changes(f, start, stop) if c["sec"] > start + 10]
-    return base
+    m.peak = float(a + np.argmax(uniform_filter1d(e, 20)[a:b]))
+    m.changes = [c for c in changes(f, start, stop) if c["sec"] > start + 10]
+    return m
+
+
+DISPUTE = 45.0       # seconds of shared chords under a melody of its own worth arguing over
+FIXED, LOOSE = 8.0, 15.0   # seconds of spread in a stretch's length: written, improvised
+
+
+def stretch(m: JamMap, a: float, b: float) -> float | None:
+    """How much the length of [a, b] varies among the versions that play it: middle half, seconds."""
+    a, b = int(a / STEP), int(b / STEP)
+    d = []
+    for p in m.paths:
+        x = np.nonzero(p[max(0, a - 20):a + 30] >= 0)[0]
+        y = np.nonzero(p[max(0, b - 30):b + 20] >= 0)[0]
+        if len(x) and len(y):
+            u, v = max(0, a - 20) + x[0], max(0, b - 30) + y[-1]
+            d.append(((p[v] - v) - (p[u] - u)) * STEP)
+    return float(np.subtract(*np.percentile(d, [75, 25]))) if len(d) >= 5 else None
+
+
+def settle(maps: dict[int, JamMap], load) -> float | None:
+    """Versions of one song should tell one story about where its jam begins.
+
+    Some songs hold a groove after the last verse: chords every version shares under a melody
+    none does. One version alone cannot say if that is song or jam. Together they can: a
+    written passage lasts the same every night, an improvised one does not. Returns the
+    typical spread of the disputed stretch, or None when there was no dispute.
+    """
+    got = {i: m for i, m in maps.items() if m.start is not None and m.paths is not None}
+    early = {i: m for i, m in got.items() if m.walked >= DISPUTE}
+    if len(got) < 4 or len(early) < max(2, 0.2 * len(got)):
+        return None
+    widths = [x for m in early.values() if (x := stretch(m, m.start, m.chords)) is not None]
+    spread = float(np.median(widths)) if len(widths) >= 3 else (FIXED + LOOSE) / 2
+    if FIXED < spread < LOOSE:
+        for m in got.values():
+            m.confidence = 0.0
+        return spread
+    for i, m in got.items():
+        if spread <= FIXED:
+            if i in early:
+                m.confidence = m.sure
+                place(m, load(i), m.chords, m.chords, m.chords)
+            continue
+        # Where the early versions leave the melody, carried over to this one's clock.
+        at = []
+        for p, w in zip(m.paths, m.who):
+            if w in early:
+                k = np.nonzero(p >= 0)[0]
+                if len(k):
+                    n = k[np.argmin(abs(p[k] * STEP - early[w].start))]
+                    if abs(p[n] * STEP - early[w].start) <= 5:
+                        at.append(n * STEP)
+        if len(at) < 3:
+            if i not in early:
+                m.confidence = 0.0
+            continue
+        mid, (lo, hi) = float(np.median(at)), np.percentile(at, [10, 90])
+        if i in early:
+            mid = m.start
+        elif mid >= m.chords:
+            continue        # it left the chords first: that start stands
+        m.confidence = round(m.sure * float(np.mean(abs(np.array(at) - mid) <= 10)), 3)
+        place(m, load(i), mid, lo, hi)
+    return spread
