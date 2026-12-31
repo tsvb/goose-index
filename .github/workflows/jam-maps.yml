@@ -1,0 +1,74 @@
+name: Jam maps
+
+# Loads ear/maps/jam-maps.jsonl.gz (measurements only, never audio) into the
+# database, into the jam_maps table and nothing else. Runs only by hand.
+#
+# Without "write" it is a trial run: it checks every map against the database
+# and stores nothing. With it, the same trial runs first, and one rejected map
+# stops the job before anything is written.
+#
+# To make a new file, from ear/ after the steps in docs/ear/SINGING.md:
+#   gzip -9nc data/maps.jsonl > maps/jam-maps.jsonl.gz
+
+on:
+  workflow_dispatch:
+    inputs:
+      write:
+        description: "Write to the database (off: trial run only)"
+        type: boolean
+        default: false
+
+# The job only reads the repository. Without this the token inherits the
+# repository default, which can be read/write.
+permissions:
+  contents: read
+
+concurrency:
+  group: jam-maps
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Unpack the maps
+        run: gunzip -c ear/maps/jam-maps.jsonl.gz > "$RUNNER_TEMP/jam-maps.jsonl"
+
+      - name: Trial run
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run import-jam-maps -- "$RUNNER_TEMP/jam-maps.jsonl" --dry-run
+
+      - name: Load the maps
+        if: ${{ inputs.write }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run import-jam-maps -- "$RUNNER_TEMP/jam-maps.jsonl"
+
+      # Same courtesy call as sync.yml: never fails the run.
+      - name: Refresh the site's query cache
+        if: ${{ inputs.write }}
+        env:
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: |
+          if [ -z "$REVALIDATE_SECRET" ]; then
+            echo "REVALIDATE_SECRET unset; catalog cache expires on its own (≤1h)"
+            exit 0
+          fi
+          status=$(curl -sS -m 30 -o /dev/null -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $REVALIDATE_SECRET" \
+            https://www.gooseindex.com/api/revalidate || echo "000")
+          case "$status" in
+            200) echo "Catalog cache dropped." ;;
+            501) echo "::warning::/api/revalidate is disabled (REVALIDATE_SECRET unset on Vercel); cache expires on its own (≤1h)" ;;
+            401) echo "::warning::/api/revalidate rejected the secret; it differs from the one on Vercel. Cache expires on its own (≤1h)" ;;
+            000) echo "::warning::/api/revalidate unreachable; cache expires on its own (≤1h)" ;;
+            *)   echo "::warning::/api/revalidate returned $status; cache expires on its own (≤1h)" ;;
+          esac
