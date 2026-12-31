@@ -20,7 +20,7 @@ function reading(jam: PlacedJam): string {
 
 function unplaced(map: JamMapView): string {
   return map.withheldConfidence == null
-    ? "No jam found."
+    ? "No jam start found."
     : `Start not placed: confidence ${confidenceText(map.withheldConfidence)}, under the ${CONFIDENCE_FLOOR} needed to show one.`;
 }
 

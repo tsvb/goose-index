@@ -86,7 +86,7 @@ describe("ShowJamMaps", () => {
   });
 
   it("says no jam was found when none was", () => {
-    expect(show([view({ jam: null, changes: [] })])).toContain("No jam found.");
+    expect(show([view({ jam: null, changes: [] })])).toContain("No jam start found.");
   });
 
   it("folds the songs without a start under the ones with one, on one time scale", () => {
