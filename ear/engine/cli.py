@@ -111,14 +111,31 @@ def as_json(v: dict, m: JamMap) -> dict:
             "versionsCompared": m.partners, "score": None}
 
 
-def some_versions(job) -> list[str]:
+def settle(maps: list[dict]) -> None:
+    """Versions of one song should tell one story. Some songs hold a groove after the last
+    verse: chords that every version shares under a melody that none does. When some nights
+    call that the jam and others the song, the ear does not know, so all of them say less."""
+    got = [m for m in maps if m["jam"]]
+    if len(got) < 4:
+        return
+    early = sum(m["walked"] >= 45 for m in got) / len(got)
+    agree = max(early, 1 - early)
+    for m in got:
+        m["jam"]["confidence"] = round(m["jam"]["confidence"] * min(1.0, max(0.0, (agree - 0.5) / 0.3)), 3)
+
+
+def some_versions(job) -> list[dict]:
     """Maps for some versions of one song. A much-played song is shared between processes."""
     vs, mine = job
     with_whom = {i: partners(vs, i) for i in mine}
     need = set(mine).union(*with_whom.values())
     F = {i: join([Features.load(p) for p in vs[i]["features"]]) for i in need}
     E, lines = {i: embed(f) for i, f in F.items()}, {}
-    return [json.dumps(as_json(vs[i], analyze(F, i, with_whom[i], E, lines=lines))) for i in mine]
+    out = []
+    for i in mine:
+        m = analyze(F, i, with_whom[i], E, lines=lines)
+        out.append({**as_json(vs[i], m), "walked": m.walked})
+    return out
 
 
 def do_map(out: Path, only=None, workers=None) -> int:
@@ -128,11 +145,17 @@ def do_map(out: Path, only=None, workers=None) -> int:
             songs.setdefault(v["songId"], []).append(v)
     n = 0
     tmp = out.with_suffix(".tmp")
+    by_song: dict[str, list] = {}
     jobs = [(vs, range(a, min(a + 6, len(vs)))) for vs in sorted(songs.values(), key=len, reverse=True)
             for a in range(0, len(vs), 6)]
     with ProcessPoolExecutor(workers or os.cpu_count()) as ex, open(tmp, "w") as fh:
-        for lines in ex.map(some_versions, jobs):
-            fh.writelines(x + "\n" for x in lines); n += len(lines)
+        for (vs, _), maps in zip(jobs, ex.map(some_versions, jobs)):
+            by_song.setdefault(vs[0]["songId"], []).extend(maps)
+        for maps in by_song.values():
+            settle(maps)
+            for m in maps:
+                del m["walked"]
+                fh.write(json.dumps(m) + "\n"); n += 1
     tmp.replace(out)
     print(f"{n} maps from {len(songs)} songs -> {out}")
     return 0

@@ -26,7 +26,7 @@ def test_files_to_maps(tmp_path, monkeypatch):
     (tmp_path / "harvest").mkdir(); (tmp_path / "harvest" / "fetched.json").write_text(json.dumps(got))
     with open(tmp_path / "performances.csv", "w") as f:
         w = csv.DictWriter(f, rows[0]); w.writeheader(); w.writerows(rows)
-    maps = [json.loads(x) for v in [cli.versions()] for x in cli.some_versions((v, range(len(v))))]
+    maps = [x for v in [cli.versions()] for x in cli.some_versions((v, range(len(v))))]
     assert len(maps) == 6
     for m in maps:
         assert len(m["energy"]) == int(np.ceil(m["durationSec"]))
@@ -50,3 +50,13 @@ def test_a_long_intro_is_not_trimmed_as_crowd_noise():
     assert cli.lead_in(5, 1124, 1110) == 5
     assert cli.lead_in(5, 1100, 1110) == 0
     assert cli.lead_in(282, 1124, None) == 30      # no listed time to go by
+
+
+def test_a_song_whose_versions_disagree_says_less():
+    def song(walks):
+        maps = [{"walked": w, "jam": {"confidence": 0.8}} for w in walks]
+        cli.settle(maps)
+        return [m["jam"]["confidence"] for m in maps]
+    assert song([0] * 9 + [200]) == [0.8] * 10
+    assert max(song([0] * 5 + [240] * 6)) < 0.2
+    assert song([240] * 10) == [0.8] * 10

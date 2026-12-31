@@ -8,6 +8,7 @@ from .align import embed, match, likely_transpositions, similarity, melody_left_
 
 MIN_JAM = 60.0       # seconds; a shorter departure is a solo or a dropped bar
 MIN_PARTNERS = 2
+SLACK = 5.0          # no start is known better than this: each frame hears 4 s either side
 MAX_PARTNERS = 32
 AWAY = 0.65          # of the written level; a vamp half the pack shares is already the jam
 
@@ -26,6 +27,7 @@ class JamMap:
     changes: list[dict] = field(default_factory=list)
     partners: int = 0
     support: np.ndarray | None = None
+    walked: float = 0.0  # seconds the start was moved back because only the melody had left
 
 
 def _runs(mask):
@@ -262,8 +264,9 @@ def analyze(feats: list[Features], target: int, partners: list[int], embeds=None
     v, clear = leave_vamp(line, first, i)
     base.confidence = round(base.confidence * clear, 3)
     if v < i:
+        base.walked = (i - v) * STEP
         lo, start = min(lo, v * STEP), v * STEP
-    base.start, base.low, base.high = start, float(min(lo, start)), float(max(hi, start))
+    base.start, base.low, base.high = start, float(max(0, min(lo, start - SLACK))), float(min(f.duration, max(hi, start + SLACK)))
     end = seg[1] * STEP
     base.ret = end if end < f.duration - 15 else None
     stop = base.ret or f.duration
