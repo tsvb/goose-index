@@ -8,6 +8,7 @@ from .align import embed, match, likely_transpositions, similarity, melody_left_
 
 MIN_JAM = 60.0       # seconds; a shorter departure is a solo or a dropped bar
 MIN_PARTNERS = 2
+BACK = 20.0          # seconds of the written melody that count as the song coming back
 SLACK = 5.0          # no start is known better than this: each frame hears 4 s either side
 MAX_PARTNERS = 32
 AWAY = 0.65          # of the written level; a vamp half the pack shares is already the jam
@@ -172,8 +173,11 @@ def line_agreement(feats, target, partners, paths, lines=None) -> np.ndarray:
     return uniform_filter1d(tot, k) / np.maximum(uniform_filter1d(cnt, k), 1e-3) * (uniform_filter1d(cnt, k) > 0.2)
 
 
-def leave_vamp(line: np.ndarray, first: int, start: int) -> tuple[int, float]:
+def leave_vamp(line: np.ndarray, first: int, start: int, w=None, level=1.0) -> tuple[int, float]:
     """Walk back from a jam start over a groove whose top line no longer agrees.
+
+    A solo inside the song also loses the melody, but then every version comes back to it.
+    So the walk stops at the last place the written melody returned.
 
     Returns the earlier frame and how clear the change is there (1 clear, 0 no telling).
     """
@@ -187,6 +191,12 @@ def leave_vamp(line: np.ndarray, first: int, start: int) -> tuple[int, float]:
     c = np.cumsum(x)
     k = int(np.argmax(c))
     v = first + k + 1
+    held = uniform_filter1d(line, int(BACK / STEP)) >= 0.7 * ref
+    if w is not None:
+        held &= uniform_filter1d(w, int(BACK / STEP)) >= 0.7 * level
+    back = np.nonzero(held[v + int(BACK / STEP):start])[0]
+    if len(back):
+        v = v + int(BACK / STEP) + int(back[-1]) + 1
     if (start - v) * STEP < 10:
         return start, 1.0
     drop = (line[first:v].mean() - line[v:start].mean()) / ref
@@ -266,7 +276,7 @@ def analyze(feats: list[Features], target: int, partners: list[int], embeds=None
     # The pack has to recognize the song from its opening on, not only somewhere inside it.
     opening = np.clip(np.mean(w[first:i] >= 0.5 * level) if i > first else 0, 0, 1)
     base.confidence = float(np.round(near * contrast ** 0.5 * crowd * opening * np.clip(level / 0.6, 0, 1), 3))
-    v, clear = leave_vamp(line, first, i)
+    v, clear = leave_vamp(line, first, i, w, level)
     base.sure, base.chords, base.end = base.confidence, start, seg[1] * STEP
     base.paths, base.who = paths.astype(np.int32), partners
     base.confidence = round(base.confidence * clear, 3)

@@ -85,3 +85,14 @@ def test_versions_settle_a_disputed_stretch_together(monkeypatch):
     unclear = disputed([0, 8, -4, 12, 4, -8, 10, 2])
     settle(unclear, lambda i: f)
     assert all(m.confidence == 0 for m in unclear.values())
+
+
+def test_a_solo_inside_the_song_is_not_the_jam():
+    f = lambda sec: int(sec / jam.STEP)
+    line = np.full(f(450), 0.5)
+    line[f(200):] = 0.05
+    assert abs(jam.leave_vamp(line, 0, f(450))[0] - f(200)) <= 4       # never comes back: jam
+    line[f(300):] = 0.5
+    assert jam.leave_vamp(line, 0, f(450))[0] >= f(440)                # the melody returns: song
+    line[f(360):] = 0.05
+    assert abs(jam.leave_vamp(line, 0, f(450))[0] - f(360)) <= f(10)   # returns, then leaves
