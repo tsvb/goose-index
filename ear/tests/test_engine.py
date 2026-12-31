@@ -81,3 +81,17 @@ def test_a_few_other_versions_can_object():
     a.who, b.who = [1], [0]
     second_opinion({0: a, 1: b})
     assert a.confidence == b.confidence == 0.9
+
+
+def test_a_start_with_few_versions_behind_it_is_shown_at_the_floor_and_no_higher():
+    from engine.jam import JamMap, crowded, few
+    def got(partners, before, length=700.0, start=200.0):
+        m = JamMap(20.0, length, [], start=start, confidence=before * crowded(partners), partners=partners)
+        was = m.confidence
+        few({0: m})
+        return m.confidence, was
+    assert got(3, 0.9)[0] == 0.5                    # held back by the count alone
+    for case in [(3, 0.45), (2, 1.0), (10, 0.52), (3, 0.9, 610.0), (9, 0.9)]:
+        now, was = got(*case)
+        assert now == was                           # doubtful anyway, untested, or shown already
+    assert got(3, 0.9, 700.0, None)[0] < 0.5

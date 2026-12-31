@@ -12,6 +12,7 @@ BACK = 20.0          # seconds of the written melody that count as the song comi
 SLACK = 5.0          # no start is known better than this: each frame hears 4 s either side
 MAX_PARTNERS = 32
 NEAR = 15.0          # seconds; two places this close are the same answer
+FLOOR = 0.5          # confidence below which a start is not shown
 AWAY = 0.65          # of the written level; a vamp half the pack shares is already the jam
 
 
@@ -288,7 +289,7 @@ def analyze(feats: list[Features], target: int, partners: list[int], embeds=None
         a, b = seg
         contrast = 0.6 * np.clip((line[first:a].mean() - line[a:b].mean()) / ref, 0, 1) if a > first else 0.0
     near = np.mean(np.abs(np.nan_to_num(boots, nan=1e9) - start) <= 15)
-    crowd = 1 - np.exp(-len(partners) / 4)
+    crowd = crowded(len(partners))
     opening = known_before(w[first:i] >= 0.5 * level, (seg[1] - i) * STEP)
     base.confidence = float(np.round(near * contrast ** 0.5 * crowd * opening * np.clip(level / 0.6, 0, 1), 3))
     v, clear = leave_vamp(line, first, i, w, level)
@@ -322,6 +323,24 @@ def place(m: JamMap, f: Features, start: float, lo: float, hi: float) -> JamMap:
 
 DISPUTE = 45.0       # seconds of shared chords under a melody of its own worth arguing over
 FIXED, LOOSE = 8.0, 15.0   # seconds of spread in a stretch's length: written, improvised
+
+
+def crowded(n: int) -> float:
+    """How far to trust a start by the number of versions behind it."""
+    return float(1 - np.exp(-n / 4))
+
+
+def few(maps: dict[int, JamMap]) -> None:
+    """Show, at the floor and no higher, a start held back only because few versions back it.
+
+    Tested on well-taped songs cut down to 3 to 9 partners, 10 minutes and up
+    (docs/ear/SPARSE.md), so it reaches no further than that. Runs last: every other
+    factor has been multiplied in by then.
+    """
+    for m in maps.values():
+        if m.start is not None and 3 <= m.partners <= 9 and m.duration - m.offset >= 600:
+            if m.confidence < FLOOR <= m.confidence / crowded(m.partners):
+                m.confidence = FLOOR
 
 
 def stretch(m: JamMap, a: float, b: float) -> float | None:
