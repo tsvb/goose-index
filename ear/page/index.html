@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Goose jam maps</title>
+<meta name="claude:search" content="A working page for mapping long Goose jams. A chart of every version of 15 minutes or longer since 2021, by date and length, with the jam chart's picks in yellow and the rest hollow. Pick a song or a year, tap a dot, and see that version's map once a tape has been measured. Also lists what the project still needs and how it is scored. Dark navy with yellow dots.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#0F1424;--shelf:#18203A;--frost:#2E3A5C;--ink:#E9EEF7;--mute:#9FABCE;--sale:#F2E27A;--foil:#FF8FC4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 ui-rounded,Nunito,system-ui,sans-serif;color-scheme:dark;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*,header>*{max-width:1180px;margin-inline:auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:900;margin-block:0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:900;margin-block:0 14px}
+p{margin-block:0 12px;max-width:68ch}header p{margin-inline:auto;max-width:1180px}
+.mute,small{color:var(--mute)}small{font-size:14.5px}
+.alt{background:var(--shelf)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-block:20px 12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);flex:1 1 150px}
+select,button{font:700 16px ui-rounded,Nunito,system-ui,sans-serif;color:var(--ink);background:var(--shelf);border:1.5px solid #46547F;border-radius:12px;min-height:44px;padding:0 12px;width:100%}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--foil);outline-offset:2px}
+#plot{display:block;width:100%;height:clamp(300px,46vh,460px);touch-action:pan-y;cursor:crosshair}
+#card{background:var(--shelf);border-radius:20px;padding:20px 22px;margin-top:14px;min-height:128px}
+#card h3{margin:0 0 2px;font-size:22px;font-weight:900}#card svg{width:100%;height:150px;display:block;margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:18px}th{text-align:left;font-size:14px;color:var(--mute)}td,th{padding:9px 8px 9px 0;border-bottom:1px solid var(--frost)}
+td button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-decoration-color:#46547F;text-underline-offset:4px;min-height:28px}td button:focus-visible{outline:3px solid var(--foil)}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+ol{padding:0;margin:0 auto;list-style:none;display:grid;gap:0;counter-reset:n}
+ol li{padding:18px 0;border-top:1px solid var(--frost);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:6px 32px}
+ol b{font-size:19px;font-weight:900;line-height:1.3}
+.goal{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px 36px}.goal b{display:block;font-size:34px;font-weight:900;line-height:1.1}.goal span{display:block;margin-top:6px}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:680px){ol li{grid-template-columns:minmax(0,1fr)}.hide{display:none}}
+</style></head><body>
+<header>
+<h1>Where does the jam start?</h1>
+<p id="status">Loading the list of versions.</p>
+<div class="bar">
+<label for="song">Song<select id="song"><option value="">All songs</option></select></label>
+<label for="year">Year<select id="year"><option value="">2021 on</option></select></label>
+<label for="show">Show<select id="show"><option value="un">Not on the jam chart</option><option value="">All 15 minutes or longer</option><option value="map">Mapped only</option></select></label>
+<label for="sort">List order<select id="sort"><option value="sec">Longest first</option><option value="over">Longest for its song</option><option value="score">Most like a jam chart pick</option><option value="date">Newest first</option></select></label>
+</div>
+<svg id="plot" role="img" aria-label="Every version by date and length; the list below holds the same versions"></svg>
+<p style="margin-top:8px"><small>Each dot is one version: date across, minutes up. Yellow is on elgoose.net's jam chart. Hollow is not, which may mean passed over or not reviewed yet.</small></p>
+<div id="card" aria-live="polite"></div>
+<table><thead><tr><th>Song</th><th>Date</th><th class="n">Length</th><th class="n hide">Usual for the song</th></tr></thead><tbody id="list"></tbody></table>
+<p style="margin-top:14px"><button id="more" style="max-width:240px">Show 25 more</button></p>
+</header>
+<section class="alt" id="needs"><h2>What this needs from you</h2>
+<ol>
+<li><b>Read the tape collection's notice</b><span>Its rule, from <a href="https://archive.org/details/GooseBand">the band's archive.org page</a>: "No captures of the actual official live streams of the band's performances are allowed. Do not upload these captures. As always, audience recordings are still allowed." It says nothing for or against measuring them. The work goes ahead on audience recordings only; say so if you read it differently.</span></li>
+<li><b>16 practice marks</b><span>The most useful thing now. For each version below, note the player's time when you hear the band leave the written song for its longest open stretch. If a written part comes back before that stretch, wait for it to end. Leave out any with no jam or where you cannot tell, and say so. Please listen before looking at its map above. Even the first six would help: "Arrow" and "Rosewood Heart" each have two likely spots, and "Drive" has one the engine is unsure of. The recordings alone cannot say which is right. We will see these marks, so none of these 16 can be among the 100.
+<table style="margin-top:12px"><thead><tr><th>Song</th><th>Date</th><th class="n">Track</th><th>Tape</th></tr></thead><tbody><tr><td>Arrow</td><td>10/30/2021</td><td class="n">15 min</td><td><a href="https://archive.org/details/goose2021-10-30/2021-10-30%20Goose%20set201.mp3">Play</a></td></tr><tr><td>Arrow</td><td>07/04/2023</td><td class="n">17 min</td><td><a href="https://archive.org/details/goose2023-07-04.AUD.Matrix.Flac24/Goose2023-07-04-s2-t-06.mp3">Play</a></td></tr><tr><td>Rosewood Heart</td><td>04/09/2021</td><td class="n">11 min</td><td><a href="https://archive.org/details/goose2021-04-09.schoeps.spyder9.flac16/goose2021-04-09s2t05.schoeps.spyder9.flac16.mp3">Play</a></td></tr><tr><td>Rosewood Heart</td><td>06/13/2021</td><td class="n">14 min</td><td><a href="https://archive.org/details/goose2021-06-13/goose2021-06-13d02t04.mp3">Play</a></td></tr><tr><td>Drive</td><td>11/07/2021</td><td class="n">18 min</td><td><a href="https://archive.org/details/goose2021-11-07/goose2021-11-07d01t06.mp3">Play</a></td></tr><tr><td>Drive</td><td>08/31/2026</td><td class="n">11 min</td><td><a href="https://archive.org/details/goose2026-08-31.-jazzbuph/2-01%20Drive%20-%3E.mp3">Play</a></td></tr><tr><td>Earthling or Alien?</td><td>11/21/2021</td><td class="n">17 min</td><td><a href="https://archive.org/details/goose2021-11-21/goose2021-11-21.mbho.440.flac16/goose2021-11-21s1t1.mp3">Play</a></td></tr><tr><td>Earthling or Alien?</td><td>09/14/2023</td><td class="n">23 min</td><td><a href="https://archive.org/details/goose2023-09-14.mbhoka200.flac24/goose2023-09-14s01t06.mp3">Play</a></td></tr><tr><td>Hot Tea</td><td>08/16/2022</td><td class="n">17 min</td><td><a href="https://archive.org/details/goose2022-08-16/goose2022-08-16s1t07.mp3">Play</a></td></tr><tr><td>Hot Tea</td><td>10/14/2022</td><td class="n">16 min</td><td><a href="https://archive.org/details/goose2022-10-14.InsideOut_AKG.ck61/11%20Hot%20Tea.mp3">Play</a></td></tr><tr><td>Dripfield</td><td>11/12/2022</td><td class="n">14 min</td><td><a href="https://archive.org/details/goose2022-11-12.BSC1-K4.flac2496/07%20Dripfield.mp3">Play</a></td></tr><tr><td>Dripfield</td><td>08/21/2026</td><td class="n">24 min</td><td><a href="https://archive.org/details/goose2026-08-21/Goose%2008-21-26%20Bend%20OR%20Hayden%20Homes%20Amp09.mp3">Play</a></td></tr><tr><td>Travelers</td><td>11/22/2021</td><td class="n">10 min</td><td><a href="https://archive.org/details/goose2021-11-22/goose2021-11-22.mbho.440.flac16/goose2021-11-22s1t02.mp3">Play</a></td></tr><tr><td>Travelers</td><td>09/14/2025</td><td class="n">12 min</td><td><a href="https://archive.org/details/goose2025-09-14/11%20Travelers%20_.mp3">Play</a></td></tr><tr><td>Thatch</td><td>03/24/2023</td><td class="n">15 min</td><td><a href="https://archive.org/details/goose2023-03-24.InsideOut_AKG.ck61_ck63/06%20Thatch.mp3">Play</a></td></tr><tr><td>Thatch</td><td>06/11/2025</td><td class="n">17 min</td><td><a href="https://archive.org/details/goose2025-06-11.Goose2025-06-11_41VXY90-22NOS_M2D2_MixPre_24bx48khzflac/goose2025-06-11_Factory_41XY-22NOS_M2D2_MixPre6II_24bx48khz_T08.mp3">Play</a></td></tr></tbody></table></span></li>
+<li><b>Mark 100 jam starts by ear</b><span>You, or a listener you name. Keep the marks and the list of which jams you chose out of both repositories and out of chat. <b style="font-size:inherit">Not yet:</b> too few jams show a start for the test to be worth running. The reason is under "Where things stand."</span></li>
+<li><b>Your purchased Bandcamp shows</b><span>As files. Audio cannot go into the repositories; you can run the measuring step on your own computer and hand over only the numbers.</span></li>
+<li><b>Files bought from nugs.net: yes or no</b><span>Read <a href="https://www.nugs.net/terms.html">its terms</a> first. Until you say yes, none are used.</span></li>
+<li><b>Try the button in Yeti</b><span>On your Mac and iPhone, once maps are live. It cannot be tested on a device from here.</span></li>
+</ol></section>
+<section class="alt"><h2>How it will be judged</h2>
+<div class="goal">
+<div><b>80 of 100</b><span class="mute">jam starts within 15 seconds of marks made by a listener. The marks stay with the listener; the builders see totals only.</span></div>
+<div><b>Beat length</b><span class="mute">at picking the jams elgoose.net's editors add after the code is frozen.</span></div>
+<div><b>Every permitted tape</b><span class="mute">mapped, including those of the versions the jam chart leaves out.</span></div>
+</div></section>
+<section><h2>Where things stand</h2><p>Every audience recording that could be matched to a performance has been downloaded, measured and deleted. <b>No one has yet checked a jam start by ear</b>, and neither final check has been run, so treat every start as a guess to test. If one is plainly wrong, a comment on this page will reach the project.</p>
+<p><b>The 80 of 100 goal is out of reach today.</b> The test counts a jam with no start shown as a miss. As of December 31, 2026, 1,896 performances of 10 minutes or longer could be drawn for it, and 1,124 of them show a start: 59%. The draw gives each song a turn, so little-played songs weigh more. In eight practice draws, 43 to 54 of the 100 showed a start. Skipping songs with no jam in them would raise that by an unknown amount. More starts have to be placed, and placed well, before the marks are worth making.</p>
+<p><b>Singing now counts against a start.</b> A jam begins after the last written part, so a verse sung just after a start suggests the start is too early. Software listened for singing in up to six versions of each of the 97 songs that showed a start: 503 starts tested, 28 contradicted. With the same starts moved a minute earlier, 206 were, so it catches some early starts and misses many. At places deep in the jam, where it should stay quiet, it spoke up about 2 times in 100. The 28 are now hidden, along with every start of "Turned Clouds" and "Madhuvan," where at least half the tested versions were contradicted. "Madhuvan" only just met that rule, at 3 of 6. Five more tapes measured later raised no objection, making it 3 of 11; it stays hidden because only disputed songs got extra tapes, and that share is still high. Singing was also tried as a way to choose between two possible starts, and it could not: only 1 of 13 test songs settled, and that one did not hold up, so no start was added. In all, 122 performances lost their start as of December 31, 2026. A start that passes is not confirmed: this cannot catch one that is too late, or one placed inside a stretch with no singing.</p>
+<p><b>Thirteen starts were added for songs with few tapes.</b> Confidence is marked down when only a few other versions back a start. In a test on well-taped songs cut down to 3 to 9 other versions, starts hidden by that mark-down landed within 15 seconds of the start found with every version in 171 of 176 results. That is agreement with this same method, not proof of either. So a start of this kind is now shown at 50%, the lowest confidence shown, for performances of 10 minutes or longer. Sixteen qualified, and three of those stay hidden because singing comes soon after the start.</p>
+<p>As of December 31, 2026, 971 recordings are listed there and 880 pass as audience recordings. Another 81 are held back, mostly because nothing says how they were made or a soundboard feed may be mixed in. Ten are stream or radio captures and are left out. Between them, the usable tapes cover 3,329 performances, including 363 of the 603 long versions the jam chart leaves out and 516 of its 905 timed picks. The rest cannot be mapped without another permitted recording, such as a Bandcamp show you have bought.</p>
+<p><b>The ranking is frozen as of December 31, 2026.</b> It put 5,374 performances not yet on the jam chart in order, using length, the song's history, the setlist and past picks. On 2026 shows set aside until it was finished, it told picks from the rest a little better than length alone among versions of 10 minutes or longer: 0.856 against 0.832, where 1 is perfect and 0.5 is a coin toss (773 timed performances of all lengths, 153 picks; the gain is likely between 0.008 and 0.042). To see an order made the same way, choose "Most like a jam chart pick" above.</p>
+<p>Sound is not in it. Seven ways of adding measurements from the tapes were tried on 2022 to 2025, each year scored from earlier years only, and none clearly helped.</p>
+<p>The check on future picks will be slow. It waits for 150 new picks of 15 minutes or longer, about 16 months at the pace since 2021. If the ranking's lead holds at its past size, that would settle it about 7 times in 10.</p></section>
+<section class="alt"><p><small>Setlists, times and the jam chart come from <a href="https://elgoose.net">elgoose.net</a>, a community project; the picks are its editors' own. Non-commercial, not affiliated with Goose. This page holds measurements, never audio.</small></p></section>
+<script>{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const mm=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
+const day=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const el=(n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
+const h=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e};
+let V=[],cur=null,n=25,vis=[];
+const usual={};
+function pick(){const s=$('song').value,y=$('year').value,w=$('show').value;
+ vis=V.filter(v=>(!s||v.song===s)&&(!y||v.date.startsWith(y))&&(w===''||(w==='un'?!v.pick:!!v.map)));
+ const k=$('sort').value;vis.sort((a,b)=>k==='date'?b.date.localeCompare(a.date):k==='score'?(b.score??-1)-(a.score??-1):k==='over'?b.sec/usual[b.song].m-a.sec/usual[a.song].m:b.sec-a.sec);
+ if(!vis.includes(cur))cur=vis[0]||null;n=25;all()}
+function all(){plot();card();list()}
+function plot(){const g=$('plot'),W=g.clientWidth,H=g.clientHeight,L=34,B=26;g.replaceChildren();if(!V.length||!W)return;
+ const t=d=>+new Date(d+'T12:00'),a=+new Date('2021-01-01T12:00'),b=t(V[V.length-1].date),top=Math.max(...V.map(v=>v.sec))*1.04;
+ const x=d=>L+8+(t(d)-a)/(b-a)*(W-L-20),y=s=>H-B-(s-900)/(top-900)*(H-B-10);
+ for(let m=20;m*60<top;m+=10){g.append(el('line',{x1:L,x2:W,y1:y(m*60),y2:y(m*60),stroke:'#2E3A5C'}),el('text',{x:0,y:y(m*60)+5,fill:'#9FABCE','font-size':14},m))}
+ for(let q=2021;q<=+V[V.length-1].date.slice(0,4);q++)g.append(el('text',{x:x(q+'-01-01'),y:H-5,fill:'#9FABCE','font-size':14},W<520?"’"+String(q).slice(2):q));
+ const on=new Set(vis);
+ for(const v of V)if(!on.has(v))g.append(el('circle',{cx:x(v.date),cy:y(v.sec),r:1.8,fill:'#33406A'}));
+ for(const v of vis){v.px=x(v.date);v.py=y(v.sec);g.append(el('circle',{cx:v.px,cy:v.py,r:W<520?3.4:4.4,fill:v.pick?'#F2E27A':'none',stroke:v.pick?'#F2E27A':'#9FABCE','stroke-width':1.5}))}
+ if(cur){g.append(el('circle',{cx:x(cur.date),cy:y(cur.sec),r:10,fill:'none',stroke:'#E9EEF7','stroke-width':3}))}}
+function card(){const c=$('card');c.replaceChildren();if(!cur){c.append(h('p','Nothing matches. Try another song or year.'));return}
+ const u=usual[cur.song];c.append(h('h3',cur.song),h('p',`${day(cur.date)}, ${mm(cur.sec)}${cur.pick?', on the jam chart':', not on the jam chart'}`,'mute'));
+ if(u.n>=5)c.append(h('p',`The middle length of the ${u.n} long versions of this song since 2021 is ${mm(u.m)}.`));
+ const m=cur.map;if(!m){c.append(h('p','No map yet: no tape of this version has been measured.','mute'));return}
+ const s=el('svg',{role:'img','aria-label':'Energy through the song'}),j=m.jam&&m.jam.confidence>=.5?m.jam:null;c.append(s);
+ const W=s.clientWidth||600,H=150,x=t=>t/m.durationSec*W,y=e=>H-26-e/100*(H-50),pt=m.energy.map((e,i)=>x(i+.5).toFixed(1)+' '+y(e).toFixed(1));
+ s.append(el('path',{d:`M0 ${H-26}L${pt.join('L')}L${W} ${H-26}Z`,fill:'#3B4872'}));
+ if(j){s.append(el('rect',{x:x(j.low),y:22,width:Math.max(2,x(j.high)-x(j.low)),height:H-48,fill:'#E9EEF7',opacity:.25}),el('line',{x1:x(j.startSec),x2:x(j.startSec),y1:20,y2:H-26,stroke:'#E9EEF7','stroke-width':2}),
+  el('text',{x:Math.min(x(j.startSec)+6,W-120),y:16,fill:'#E9EEF7','font-size':15,'font-weight':700},'jam starts '+mm(j.startSec)),...(j.peakSec==null?[]:[el('circle',{cx:x(j.peakSec),cy:y(m.energy[Math.min(m.energy.length-1,Math.floor(j.peakSec))]),r:6,fill:'#E9EEF7'})]))}
+ for(const q of m.changes)if(j)s.append(el('line',{x1:x(q.sec),x2:x(q.sec),y1:H-26,y2:H-18,stroke:'#9FABCE','stroke-width':2}));
+ s.append(el('text',{x:0,y:H-3,fill:'#9FABCE','font-size':14},'0:00'),el('text',{x:W,y:H-3,fill:'#9FABCE','font-size':14,'text-anchor':'end'},mm(m.durationSec)));
+ c.append(h('p',j?`Measured against ${m.versionsCompared} other versions. Start likely between ${mm(j.low)} and ${mm(j.high)}${j.peakSec==null?'':`; peak near ${mm(j.peakSec)}`}. Confidence ${Math.round(j.confidence*100)}%.`:m.versionsCompared<2?'Too few other versions could be matched to this one to look for a start.':m.jam?`Measured against ${m.versionsCompared} other versions. The start could not be placed with confidence, so it is not shown.`:`Measured against ${m.versionsCompared} other versions. No jam start was found.`));
+ if(/^https:\/\/archive\.org\//.test(m.url)){const a=h('a','The tape on archive.org'),q=h('p',j?`To check it, play "${m.file.replace(/^.*\//,'')}" from ${mm(j.startSec+m.off)}${m.off>=3?`; that file opens with about ${Math.round(m.off)} seconds before the song`:''}. `:'');a.href=m.url;q.append(a);c.append(q)}}
+function list(){$('list').replaceChildren(...vis.slice(0,n).map(v=>{const r=h('tr'),a=h('td'),b=h('button',v.song);b.onclick=()=>{cur=v;plot();card();$('card').scrollIntoView({block:'nearest'})};a.append(b);
+ r.append(a,h('td',day(v.date)),h('td',mm(v.sec),'n'),h('td',usual[v.song].n>=5?mm(usual[v.song].m):'too few','n hide'));return r}));$('more').hidden=n>=vis.length}
+$('more').onclick=()=>{n+=25;list()};
+for(const i of['song','year','show','sort'])$(i).onchange=()=>{try{localStorage.setItem('jm2-'+i,$(i).value)}catch{}pick()};
+$('plot').onclick=e=>{const r=$('plot').getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;let b=null,d=900;for(const v of vis){const q=(v.px-X)**2+(v.py-Y)**2;if(q<d){d=q;b=v}}if(b){cur=b;plot();card()}};
+fetch('versions.json').then(r=>r.json()).then(d=>{V=d;const by={};for(const v of V)(by[v.song]??=[]).push(v.sec);
+ for(const s in by){const q=by[s].sort((a,b)=>a-b);usual[s]={n:q.length,m:q[q.length>>1]}}
+ for(const s of Object.keys(by).sort()){const o=h('option',`${s} (${by[s].length})`);o.value=s;$('song').append(o)}
+ for(const y of[...new Set(V.map(v=>v.date.slice(0,4)))])$('year').append(h('option',y));
+ const u=V.filter(v=>!v.pick).length,m=V.filter(v=>v.map).length;
+ $('status').textContent=`Goose has played ${V.length.toLocaleString('en-US')} versions of 15 minutes or longer since 2021, and ${u} of them are not on the jam chart. `+(m?`${m} have been measured so far, and ${V.filter(v=>v.map&&v.map.jam&&v.map.jam.confidence>=.5).length} show a jam start; the others had too few matching versions, no start found, or one too uncertain to show.`:'None has been measured yet: the first audience recordings are being measured now.');
+ if(m)$('show').value='map';
+ for(const i of['song','year','show','sort'])try{const s=localStorage.getItem('jm2-'+i);if(s!=null&&[...$(i).options].some(o=>o.value===s))$(i).value=s}catch{}
+ pick()}).catch(()=>{$('status').textContent='The list of versions did not load. Reload the page to try again.'});
+const ro=new ResizeObserver(()=>{plot();card()});ro.observe($('plot'));
+}</script></body></html>

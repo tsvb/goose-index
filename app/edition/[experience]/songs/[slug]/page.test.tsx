@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   song: null as Record<string, unknown> | null,
   perfs: [] as Record<string, unknown>[],
   perfsQueried: false,
+  jamStarts: [] as Record<string, unknown>[],
 }));
 
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("notFound"); } }));
@@ -26,6 +27,7 @@ vi.mock("@/lib/queries/songs", () => ({
   },
   getSongAlbums: async () => [],
 }));
+vi.mock("@/lib/queries/jam-maps", () => ({ getSongJamStarts: async () => h.jamStarts }));
 // Chart/table children are exercised by their own colocated tests; stubs keep
 // this test on the played/never-played branch.
 vi.mock("@/app/_components/song", () => ({
@@ -67,6 +69,24 @@ beforeEach(() => {
   h.song = song();
   h.perfs = [];
   h.perfsQueried = false;
+  h.jamStarts = [];
+});
+
+describe("SongPage measured jam starts", () => {
+  it("are explained under the table in every edition, and leave no trace without one", async () => {
+    h.song = song({ timesPlayed: 1 });
+    h.perfs = [{ uniqueId: "u1", date: "2024-04-20", order: 1, venue: "The Cap", setLabel: "Set I" }];
+    const start = { uniqueId: "u1", durationSec: 600, versionsCompared: 9, jam: { startSec: 100, low: 95, high: 110, confidence: 0.8, returnSec: null, peakSec: 300 } };
+    for (const e of ["fancy", "functional", "minimal"]) {
+      h.experience = e;
+      h.jamStarts = [];
+      expect(await render()).not.toMatch(/jam starts|jam map/i);
+      h.jamStarts = [start];
+      const html = await render();
+      expect(html).toContain("1 performance here has one, from 9 versions compared.");
+      if (e !== "functional") expect(html).toContain("1:35–1:50"); // 2.0's table is stubbed here
+    }
+  });
 });
 
 describe("SongPage for a never-played song", () => {

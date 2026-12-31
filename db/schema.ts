@@ -1,4 +1,4 @@
-import { pgTable, integer, text, boolean, date, index, timestamp, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, integer, smallint, doublePrecision, text, boolean, date, index, jsonb, timestamp, primaryKey } from "drizzle-orm/pg-core";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 
 export const artists = pgTable("artists", {
@@ -144,5 +144,42 @@ export const nugsContainers = pgTable("nugs_containers", {
 }, (t) => ({
   dateIdx: index("nugs_containers_date_idx").on(t.performanceDate),
 }));
+
+/** A place inside a jam where the music changes character. */
+export type JamMapChange = { sec: number; kind: "tempo" | "harmony" | "texture"; strength: number };
+
+/** One recording's measured map of one performance (docs/ear/CONTRACT.md).
+ *  A measurement, never a curator's pick: nothing here sets or reads
+ *  `performances.is_jamchart`. All times are seconds from the song's first
+ *  second of music on that recording. The jam_* columns are null when the
+ *  engine found no jam; a jam it was unsure of keeps its numbers here and is
+ *  withheld by the queries (lib/queries/jam-maps.ts).
+ *
+ *  The key cascades on delete because the nightly sync deletes performances
+ *  elgoose has withdrawn, and a map must never be what makes that sync fail.
+ *
+ *  RLS on with no policy, like every public table (docs/DEPLOY.md). */
+export const jamMaps = pgTable("jam_maps", {
+  uniqueId: text("unique_id").notNull().references(() => performances.uniqueId, { onDelete: "cascade" }),
+  recordingId: text("recording_id").notNull(),
+  source: text("source").notNull(),
+  recordingUrl: text("recording_url").notNull(),
+  engine: text("engine").notNull(),
+  durationSec: doublePrecision("duration_sec").notNull(),
+  songOffsetSec: doublePrecision("song_offset_sec").notNull(),
+  energy: smallint("energy").array().notNull(),
+  jamStartSec: doublePrecision("jam_start_sec"),
+  jamStartLow: doublePrecision("jam_start_low"),
+  jamStartHigh: doublePrecision("jam_start_high"),
+  jamConfidence: doublePrecision("jam_confidence"),
+  returnSec: doublePrecision("return_sec"),
+  peakSec: doublePrecision("peak_sec"),
+  changes: jsonb("changes").$type<JamMapChange[]>().notNull(),
+  versionsCompared: integer("versions_compared").notNull(),
+  score: doublePrecision("score"),
+  importedAt: timestamp("imported_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.uniqueId, t.recordingId] }),
+})).enableRLS();
 
 export type AppDb = PgDatabase<any, Record<string, never>, any>;

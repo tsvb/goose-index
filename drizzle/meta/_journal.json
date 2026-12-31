@@ -43,6 +43,13 @@
       "when": 1795295990853,
       "tag": "0005_show-cover-art",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798673517665,
+      "tag": "0006_jam-maps",
+      "breakpoints": true
     }
   ]
 }
