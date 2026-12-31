@@ -37,7 +37,7 @@ a{color:inherit;text-underline-offset:3px}
 <label for="song">Song<select id="song"><option value="">All songs</option></select></label>
 <label for="year">Year<select id="year"><option value="">2021 on</option></select></label>
 <label for="show">Show<select id="show"><option value="un">Not on the jam chart</option><option value="">All 15 minutes or longer</option><option value="map">Mapped only</option></select></label>
-<label for="sort">List order<select id="sort"><option value="sec">Longest first</option><option value="over">Longest for its song</option><option value="date">Newest first</option></select></label>
+<label for="sort">List order<select id="sort"><option value="sec">Longest first</option><option value="over">Longest for its song</option><option value="score">Most like a jam chart pick</option><option value="date">Newest first</option></select></label>
 </div>
 <svg id="plot" role="img" aria-label="Every version by date and length; the list below holds the same versions"></svg>
 <p style="margin-top:8px"><small>Each dot is one version: date across, minutes up. Yellow is on elgoose.net's jam chart. Hollow is not, which may mean passed over or not reviewed yet.</small></p>
@@ -47,8 +47,8 @@ a{color:inherit;text-underline-offset:3px}
 </header>
 <section class="alt" id="needs"><h2>What this needs from you</h2>
 <ol>
-<li><b>Let the project reach archive.org</b><span>In the goose-index cloud environment's network settings, allow <code>archive.org</code> and <code>*.us.archive.org</code>. Downloads are handed to numbered machines under the second name. Nothing can be measured before this.</span></li>
-<li><b>Read the tape collection's notice</b><span>The band's archive.org collection states what may be shared. It says nothing we have seen about measuring the recordings, so the wording needs your eyes. The text will appear here once it can be fetched.</span></li>
+<li><b>Allow the machines that hold the recordings</b><span>In the cloud environment menu in the session's title bar, choose Edit, then Network access. Under Allowed domains add <code>*.us.archive.org</code> and <code>*.ca.archive.org</code>, and leave Allow package managers ticked. You already allowed <code>archive.org</code>, which gives the list of tapes; the recordings sit on many numbered machines under these two names. No tape can be measured before this.</span></li>
+<li><b>Read the tape collection's notice</b><span>Its rule, from <a href="https://archive.org/details/GooseBand">the band's archive.org page</a>: "No captures of the actual official live streams of the band's performances are allowed. Do not upload these captures. As always, audience recordings are still allowed." It says nothing for or against measuring them. The work goes ahead on audience recordings only; say so if you read it differently.</span></li>
 <li><b>Mark 100 jam starts by ear</b><span>You, or a listener you name. Keep the marks and the list of which jams you chose out of both repositories and out of chat. Wait for the tape count, so that every jam you draw has a tape. About 20 extra marks that we may see would help tune the ear.</span></li>
 <li><b>Your purchased Bandcamp shows</b><span>As files. Audio cannot go into the repositories; you can run the measuring step on your own computer and hand over only the numbers.</span></li>
 <li><b>Files bought from nugs.net: yes or no</b><span>Read <a href="https://www.nugs.net/terms.html">its terms</a> first. Until you say yes, none are used.</span></li>
@@ -56,11 +56,13 @@ a{color:inherit;text-underline-offset:3px}
 </ol></section>
 <section class="alt"><h2>How it will be judged</h2>
 <div class="goal">
-<div><b>80 of 100</b><span class="mute">jam starts within 15 seconds of marks made by a listener. The marks stay with the listener; the builders see one score.</span></div>
+<div><b>80 of 100</b><span class="mute">jam starts within 15 seconds of marks made by a listener. The marks stay with the listener; the builders see totals only.</span></div>
 <div><b>Beat length</b><span class="mute">at picking the jams elgoose.net's editors add after the code is frozen.</span></div>
 <div><b>Every permitted tape</b><span class="mute">mapped, including those of the versions the jam chart leaves out.</span></div>
 </div></section>
-<section><h2>Where things stand</h2><p>The code that finds jam starts is written and has only heard made-up songs, which find bugs and prove nothing about Goose. The tape collector has not yet contacted archive.org. No real jam start has been placed, and neither final check has been run.</p></section>
+<section><h2>Where things stand</h2><p>The code that finds jam starts is written and has only heard made-up songs, which find bugs and prove nothing about Goose. The tape collector is reading the list of the band's audience recordings; it cannot download them yet. No real jam start has been placed, and neither final check has been run.</p>
+<p>A first ranking exists. It uses length, the song's history, the setlist and past picks, but no sound yet. On 2026 shows set aside until it was finished, it told picks from the rest a little better than length alone among versions of 10 minutes or longer: 0.856 against 0.832, where 1 is perfect and 0.5 is a coin toss (773 timed performances of all lengths, 153 picks; the gain is likely between 0.008 and 0.042). To see its order, choose "Most like a jam chart pick" above.</p>
+<p>The check on future picks will be slow. At today's small lead, new picks would take over a year to be more likely than not to settle it. A bigger lead from the sound itself is the realistic way to shorten that.</p></section>
 <section class="alt"><p><small>Setlists, times and the jam chart come from <a href="https://elgoose.net">elgoose.net</a>, a community project; the picks are its editors' own. Non-commercial, not affiliated with Goose. This page holds measurements, never audio.</small></p></section>
 <script>{
 const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
@@ -72,7 +74,7 @@ let V=[],cur=null,n=25,vis=[];
 const usual={};
 function pick(){const s=$('song').value,y=$('year').value,w=$('show').value;
  vis=V.filter(v=>(!s||v.song===s)&&(!y||v.date.startsWith(y))&&(w===''||(w==='un'?!v.pick:!!v.map)));
- const k=$('sort').value;vis.sort((a,b)=>k==='date'?b.date.localeCompare(a.date):k==='over'?b.sec/usual[b.song].m-a.sec/usual[a.song].m:b.sec-a.sec);
+ const k=$('sort').value;vis.sort((a,b)=>k==='date'?b.date.localeCompare(a.date):k==='score'?(b.score??-1)-(a.score??-1):k==='over'?b.sec/usual[b.song].m-a.sec/usual[a.song].m:b.sec-a.sec);
  if(!vis.includes(cur))cur=vis[0]||null;n=25;all()}
 function all(){plot();card();list()}
 function plot(){const g=$('plot'),W=g.clientWidth,H=g.clientHeight,L=34,B=26;g.replaceChildren();if(!V.length||!W)return;
@@ -107,7 +109,7 @@ fetch('versions.json').then(r=>r.json()).then(d=>{V=d;const by={};for(const v of
  for(const s of Object.keys(by).sort()){const o=h('option',`${s} (${by[s].length})`);o.value=s;$('song').append(o)}
  for(const y of[...new Set(V.map(v=>v.date.slice(0,4)))])$('year').append(h('option',y));
  const u=V.filter(v=>!v.pick).length,m=V.filter(v=>v.map).length;
- $('status').textContent=`Goose has played ${V.length.toLocaleString('en-US')} versions of 15 minutes or longer since 2021, and ${u} of them are not on the jam chart. `+(m?`${m} have been measured so far.`:'None has been measured yet: the tapes are on archive.org, which this project cannot reach until access is allowed.');
+ $('status').textContent=`Goose has played ${V.length.toLocaleString('en-US')} versions of 15 minutes or longer since 2021, and ${u} of them are not on the jam chart. `+(m?`${m} have been measured so far.`:'None has been measured yet: the list of tapes on archive.org can be read, but the recordings themselves are still blocked.');
  for(const i of['song','year','show','sort'])try{const s=localStorage.getItem('jm-'+i);if(s!=null&&[...$(i).options].some(o=>o.value===s))$(i).value=s}catch{}
  pick()}).catch(()=>{$('status').textContent='The list of versions did not load. Reload the page to try again.'});
 const ro=new ResizeObserver(()=>{plot();card()});ro.observe($('plot'));
