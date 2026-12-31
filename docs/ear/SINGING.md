@@ -69,6 +69,12 @@ Later the same day, more recordings of the two flagged songs were measured for a
 measuring until the answer changed, and 3 of 11 is still well above the 28 of 503 over all songs. The
 flag rests on thin evidence, and this is the weakest call the check makes.
 
+### Starts with few versions
+
+16 starts shown only at the floor ([SPARSE.md](SPARSE.md)) were measured later the same day, which makes
+519 starts tested and 29 contradicted, with the same two songs flagged. These 16 face a stricter test,
+described there. After it, 1,524 performances show a start.
+
 ## Running it again
 
 From `ear/`, after a remap (`python -m engine.cli map` writes `data/maps.engine.jsonl`):

@@ -15,7 +15,7 @@ for l in open(D+'maps.engine.jsonl'):
     if u in prac or not e or e['status']!='released': continue
     w=e['for']
     if len(w)!=1 or w[0]['parts']!=1 or w[0]['shape']!='single' or w[0]['unique_ids']!=[u]: continue
-    (T if j['confidence']==.5 and 3<=m['versionsCompared']<=9 else S[s]).setdefault(u,dict(key=k,uid=u,song=s,date=P[u]['show_date'],bytes=e['bytes'],md5=e['md5'],fmt=e['format'],dur=m['durationSec'],off=m['recording']['songOffsetSec'],group='full',**{x:j[x] for x in('startSec','low','high','confidence','returnSec')}))
+    (T if j['confidence']==.5 and 3<=m['versionsCompared']<=9 else S[s]).setdefault(u,dict(key=k,uid=u,song=s,date=P[u]['show_date'],bytes=e['bytes'],md5=e['md5'],fmt=e['format'],dur=m['durationSec'],off=m['recording']['songOffsetSec'],group='full',partners=m['versionsCompared'],**{x:j[x] for x in('startSec','low','high','confidence','returnSec')}))
 out=[x for s in S for x in sorted(S[s].values(),key=lambda x:(x['uid'] not in done,h(x['uid'])))[:6]]+list(T.values())
 new=[x for x in out if x['uid'] not in done]
 json.dump(out,open('data/voice-sample.json','w'),indent=0)

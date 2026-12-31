@@ -41,3 +41,10 @@ def test_apply_only_lowers_what_is_contradicted():
     assert apply(sure, "a", v)["jam"]["confidence"] < 0.5
     with pytest.raises(SystemExit):
         apply(apply(m, "a", v), "a", v)
+
+
+def test_a_start_with_few_versions_may_have_no_singing_soon_after():
+    from voice.rule import sung_soon
+    assert sung_soon([(109, 175)], 100)          # nine seconds in: too soon for the main rule
+    assert not sung_soon([(60, 92), (300, 320)], 100)
+    assert not sung_soon([(130, 136)], 100)

@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from .detect import sung
-from .rule import contradicts, flagged_songs
+from .rule import contradicts, flagged_songs, sung_soon
 
 HERE = Path(__file__).parent
 DATA = HERE.parent / "data"
@@ -34,7 +34,10 @@ def main():
             tested = defaultdict(int)
             for s, *_ in v:
                 tested[s] += 1
-            (HERE / "verdicts.json").write_text(json.dumps({"songs": sorted(songs), "versions": sorted(u for _, u, b in v if b), "tested": dict(sorted(tested.items()))}, indent=1) + "\n")
+            thin = {x["uid"] for x in sample if x["confidence"] == 0.5 and x.get("partners", 99) <= 9
+                    and sung_soon(runs[x["uid"]], x["startSec"] + x["off"])}
+            print(f"also withheld, few versions and sung soon after: {len(thin - {u for _, u, b in v if b})}")
+            (HERE / "verdicts.json").write_text(json.dumps({"songs": sorted(songs), "versions": sorted({u for _, u, b in v if b} | thin), "tested": dict(sorted(tested.items()))}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

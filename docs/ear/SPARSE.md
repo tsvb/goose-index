@@ -26,7 +26,19 @@ so they are not independent. Songs thinned on purpose may not behave like songs 
 
 A start held back only by the mark-down is shown at a confidence of exactly 0.5, the least that is
 shown, and never higher. It applies to 3 to 9 partners and 10 minutes and up, the range tested. That
-is 18 performances. Without the length limit it would be 42, and nothing tested the other 24.
+is 16 performances. By published length it would be 18, but two run under 10 minutes on the engine's
+clock, which starts at the first music shared with other versions. Without the limit it would be 42.
 
-Decided before measuring their singing: all 18 go through the singing check ([SINGING.md](SINGING.md)),
+Decided before measuring their singing: all of them go through the singing check ([SINGING.md](SINGING.md)),
 rule unchanged, and one that could not be measured is not shown.
+
+## Result (December 31, 2026)
+
+All 16 were measured. The unchanged rule contradicted one, a "Disco Inferno." Two more looked wrong and
+got past it: another "Disco Inferno," with 66 seconds of singing from 9 seconds after the start (the rule
+looks from 10), and "Ghostbusters Rap," with vocals from 84 seconds. So starts at the floor now face a
+stricter test: none may have a sung run of 8 seconds or more beginning in the 150 seconds after it. That
+was decided after seeing these results, and it can only take starts away.
+
+13 performances gained a start and none lost one: 1,511 showed a start before, 1,524 after. In the five of
+"Atlas," the last verse ends within about 10 seconds before the start.

@@ -42,3 +42,22 @@ the versions tested, and keep the last one left. 127 more permitted recordings w
 later one in 0 of 6. But "Arrow" was a tuning song, a setting was loosened after its singing was seen,
 and both halves resolved in only one of six splits. A fair test would run the same rule, unchanged,
 on "Arrow" recordings not measured yet, or use marks by ear.
+
+## Looser matching for songs with too few tapes (December 31, 2026)
+
+100 performances of 10 minutes and up have fewer than three matching versions, and 30 of them have
+fewer than three other nights on tape. A looser cutoff for a match (score 25 over 20 seconds, in place
+of 50 over 45) passed 382 same-song pairs instead of 50, of 1,613, and still none of 1,685 pairs from
+different songs. So the matches are real, but they don't place a start well enough: 8 of 9 held-out
+starts agreed with the full set's, 89% against a mark of 90% set beforehand. It would have added three.
+
+## Songs where no jam is found (December 31, 2026)
+
+Matching works on all three of these. The reading of what is played is inferred, not heard.
+
+- "Flodown": nearly every track opens with 2 to 14 minutes that no other version shares, then the song.
+- "Jive Lee": what versions share is a short passage, usually about a minute from the end.
+- "The Labyrinth": all versions match nearly throughout, with no open stretch long enough.
+
+In the first two the longest open stretch opens the track. A jam start is where the written song is
+left, so there is none to mark, and these stay blank.

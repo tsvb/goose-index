@@ -24,3 +24,9 @@ def flagged_songs(verdicts):
     for song, bad in verdicts:
         by[song].append(bool(bad))
     return {s for s, v in by.items() if (len(v) >= 4 and 2 * sum(v) >= len(v)) or (2 <= len(v) <= 3 and all(v))}
+
+
+def sung_soon(runs, start: float) -> bool:
+    """The stricter test for a start with few versions behind it: any sung run of 8 seconds or
+    more beginning in the 150 seconds after it. See docs/ear/SPARSE.md."""
+    return any(b - a >= 8 and 0 <= a - start <= 150 for a, b in runs)
