@@ -57,3 +57,48 @@ pass. These additions can only make the test harder:
 What it can yield is smaller than 406: 34 versions have no exit from the engine to agree with, and 96 were
 hidden by the singing check, which still applies. That leaves about 275. The held-out songs are also the
 easier ones, since the engine already shows most of their starts.
+
+## Result, January 2, 2027: failed, nothing shown
+
+One judged run, after the freeze. The checker was written separately, and the frozen files' hashes matched.
+
+| Mark | Needed | Got |
+|---|---|---|
+| Agree within 15 s | 90% | 76% (208 of 273) |
+| Songs at 80% or more | 9 of 11 | 7 of 11 |
+| Shown versions given a start | 50% | 71% (273 of 385) |
+| A different song's form agrees | at most 5% | nothing to measure: it placed 0 |
+
+The last mark counts as a failure too. A wrong song's form never matched, which shows that songs are told
+apart but does not test where the start goes.
+
+Agreement by song, beside always naming the song's usual second on the same versions:
+
+| Song | Method | Usual second |
+|---|---|---|
+| Rockdale | 55 of 55 | 73% |
+| Dripfield | 39 of 39 | 28% |
+| A Western Sun | 14 of 14 | 57% |
+| Lead the Way | 14 of 14 | 57% |
+| Animal | 31 of 32 | 41% |
+| Everything Must Go | 20 of 21 | 48% |
+| Creatures | 17 of 20 | 45% |
+| Slow Ready | 18 of 30 | 60% |
+| So Ready | 0 of 42 | 71% |
+| Tumble | 0 of 6 | 50% |
+| Yeti | none placed | - |
+
+Together: 76% against 55%. So Orebolo does carry information about each night, and not well enough.
+
+Where it missed, looked at after the result, so these are leads and not findings:
+
+- **So Ready** is 54 to 63 seconds early in all 42. Orebolo opens up where the last chorus ends. The Goose
+  versions go on matching each other for about another minute. Which one is the jam start needs an ear. If
+  that minute is already improvised, the starts shown now for this song are late.
+- **Slow Ready** took an earlier exit, about 200 seconds early, in 12 of 30. Where singing was measured on
+  those it carries on past that exit, in 5 of 5, so the error looks like the new method's.
+- **Tumble** rests on one Orebolo night and matched 6 of 50.
+
+On the hidden songs, 58 of 58 "Madhuvan" placements fall within 15 seconds of the engine's hidden start. The
+singing check still contradicts that start in 3 of 11 versions, and the mark was missed, so it stays hidden.
+No rule was changed after the result, and none of the 178 agreeing starts is shown.

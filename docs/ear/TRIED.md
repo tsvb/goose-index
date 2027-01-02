@@ -61,3 +61,9 @@ Matching works on all three of these. The reading of what is played is inferred,
 
 In the first two the longest open stretch opens the track. A jam start is where the written song is
 left, so there is none to mark, and these stay blank.
+
+## Orebolo versions as the written form (January 2, 2027)
+
+Carrying the end of the written song over from acoustic Orebolo versions agreed with the engine in 208 of
+273 held-out versions, 76% against a mark of 90% set beforehand. Seven of 11 songs reached 80%; nine were
+needed. No start is shown because of it. Details and the misses: [OREBOLO.md](OREBOLO.md).
