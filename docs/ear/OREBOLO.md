@@ -40,3 +40,20 @@ to the same place: within 15 seconds of an exit the engine found for that versio
 singing check then applies, its rule unchanged. If the mark is missed, nothing is shown.
 
 Agreement between two methods is better evidence than either alone. It is not a check by ear.
+
+## Added before any placement was run (January 2, 2027)
+
+The checker was built by someone separate from the method, and found ways a method that adds nothing could
+pass. These additions can only make the test harder:
+
+- **Orebolo has to do the work.** The method that is judged may not compare Goose versions with each other.
+  A variant that does may be reported beside it, and does not count.
+- **It has to beat the clock.** Always naming the same second, the best one for each song, agrees in 61% of
+  the 385 held-out versions, and in 86% of "Yeti." The result is printed beside that for each song.
+- **No second look.** One judged run. The code is searched first for any use of the engine's starts.
+- On the wrong-form check, chance alone agrees about 7% of the time, over the 5% limit. The limit stands,
+  and a failure there is reported with that figure.
+
+What it can yield is smaller than 406: 34 versions have no exit from the engine to agree with, and 96 were
+hidden by the singing check, which still applies. That leaves about 275. The held-out songs are also the
+easier ones, since the engine already shows most of their starts.
